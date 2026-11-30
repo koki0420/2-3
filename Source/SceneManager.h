@@ -44,4 +44,5 @@ public:
 private:
 	Scene* currentScene = nullptr;
 	Scene* nextScene = nullptr;
+
 };
