@@ -28,6 +28,7 @@ Player::Player()
 	Drunk_Fight = EffectManager::Instance().CreateEffect("Data/Effect/Kick.efkefc");
 	Drunk_Aura = EffectManager::Instance().CreateEffect("Data/Effect/Drunk_aura.efkefc");
 	Drunk_Finish = EffectManager::Instance().CreateEffect("Data/Effect/Drunk_Finish.efkefc");
+	Drunk_Sysch = EffectManager::Instance().CreateEffect("Data/Effect/Drunk_Sysch.efkefc");
 
 	IsSwrod = true;
 	IsFight = true;
@@ -260,7 +261,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	//çÇçÂŠ™
 	if (animation->GetCurrentFrame() >= 0 && !IsSlash && Blad && IsMusou)
 	{
-
+		EffectManager::Instance().PlayEffect(Drunk_Sysch, { player.position.x,player.position.y + 5.0f,player.position.z }, player.angle, 7.0f);
 		IsSlash = true;
 		Blad = false;
 	}
