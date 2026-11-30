@@ -20,13 +20,14 @@ void SceneManager::Update(float elapsedTime)
 			currentScene->Initialize();
 		}
 	}
-	if (ScenePause::Instance().GetPause())ScenePause::Instance().Update(elapsedTime);
-	
+	if (ScenePause::Instance().GetPause())
+	{
+		ScenePause::Instance().Update(elapsedTime);
+	}
 	else if (currentScene)
 	{
 		currentScene->Update(elapsedTime);
 	}
-	if (GetAsyncKeyState(VK_ESCAPE) & 0x0001)ScenePause::Instance().SetPaues(true);
 	
 }
 

@@ -17,6 +17,7 @@
 
 #include "audio.h"
 #include "AudioResource.h"
+#include <ScenePause.h>
 
 #define BOSS_MAX 1000
 
@@ -96,6 +97,8 @@ void SceneGame::Initialize()
 		DirectX::XMLoadFloat4x4(&camera.GetProjection()));
 
 	hasPreviousViewProjection = false;
+
+	ScenePause::Instance().SetPaues(false);
 }	
 
 void SceneGame::Finalize()
@@ -106,7 +109,9 @@ void SceneGame::Finalize()
 
 void SceneGame::Update(float elapsedTime)
 {
-	enemy_timer += 1*elapsedTime;
+
+	
+	enemy_timer += elapsedTime;
 	//“G
 	{
 		if (enemy_timer >= 1)
@@ -283,6 +288,16 @@ void SceneGame::Update(float elapsedTime)
 			SceneManager::Instance().ChangeScene(new SceneResult);
 		}
 		clearTimer += elapsedTime;
+	}
+
+	{
+		static int pause_time = 0;
+		pause_time += 1;
+		if (GetAsyncKeyState(VK_ESCAPE) & 0x0001)
+		{
+			if (pause_time >= 10)ScenePause::Instance().SetPaues(true);
+			if (ScenePause::Instance().GetPause())pause_time = 0;
+		}
 	}
 }
 

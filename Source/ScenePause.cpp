@@ -6,6 +6,7 @@
 
 void ScenePause::Initialize()
 {
+	pause = false;
 	Title = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/ic_input_key-wide-filled_title_128.png");
 
 	Exit= std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/ic_input_key-wide-filled_exit_128.png");
