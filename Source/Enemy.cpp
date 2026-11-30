@@ -165,13 +165,23 @@ void Enemy::Update(float elapsedTime)
 					DirectX::XMVECTOR new_pos = DirectX::XMVectorAdd
 					(DirectX::XMLoadFloat3(&enemy.position),
 						DirectX::XMVectorScale(diff, -knockback_length));
+
 					DirectX::XMStoreFloat3(&enemy.position, new_pos);
 					knockback_length -= 0.1f;
+					if (Hit_anime)
+					{
+						enemy_anime->PlayAnimation("Hit", false);
+						Hit_anime = false;
+					}
 					if (knockback_length <= 0)knockback = false;
 				}
 				else
 				{
 					knockback_length = 1.0f;
+				}
+				if (!(enemy_anime->IsPlaying("Hit")))
+				{
+					Hit_anime = true;
 				}
 			}
 
@@ -232,6 +242,8 @@ void Enemy::Update(float elapsedTime)
 					enemy.angle.y += (dif > 0.0f) ? turnSpeed : -turnSpeed;
 				}
 			}
+
+
 			enemy.UpdateTransform();
 			enemy_anime->Update(elapsedTime);
 		}

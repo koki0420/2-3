@@ -1,4 +1,6 @@
 #include "SceneManager.h"
+#include "ScenePause.h"
+#include <Windows.h>
 
 void SceneManager::Update(float elapsedTime)
 {
@@ -14,20 +16,29 @@ void SceneManager::Update(float elapsedTime)
 		//ƒV[ƒ“‰Šú‰»ˆ—
 		if (!currentScene->IsReady())
 		{
+			ScenePause::Instance().Initialize();
 			currentScene->Initialize();
 		}
 	}
-
-	if (currentScene)
+	if (ScenePause::Instance().GetPause())
+	{
+		ScenePause::Instance().Update(elapsedTime);
+	}
+	else if (currentScene)
 	{
 		currentScene->Update(elapsedTime);
 	}
+	
 }
 
 void SceneManager::Render(float elapsedTime)
 {
 	if (currentScene)
 		currentScene->Render(elapsedTime);
+	if (ScenePause::Instance().GetPause())
+	{
+		ScenePause::Instance().Render();
+	}
 }
 
 void SceneManager::DrawGUI()
