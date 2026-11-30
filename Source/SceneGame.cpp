@@ -135,6 +135,7 @@ void SceneGame::Update(float elapsedTime)
 	player.Update(elapsedTime, stage, camera);
 
 	//É{ÉX
+	if(enemy_num<=0)
 	{
 		boss.BOSS->TargetPos(player.GetPosition());
 		boss.BOSS->Update(elapsedTime);
