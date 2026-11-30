@@ -245,7 +245,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	//çÇçÂŒ•
 	if (animation->GetCurrentFrame() >= 0 && !IsSwrod && Blad && IsMusou)
 	{
-		EffectManager::Instance().PlayEffect(Drunk_Sword, { player.position.x,player.position.y + 5.0f,player.position.z }, player.angle, 7.0f);
+		EffectManager::Instance().PlayEffect(Drunk_Sword, { player.position.x,player.position.y ,player.position.z }, player.angle, 10.0f);
 		IsSwrod = true;
 		Blad = false;
 	}
