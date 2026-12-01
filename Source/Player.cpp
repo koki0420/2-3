@@ -245,7 +245,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	//酩酊剣
 	if (animation->GetCurrentFrame() >= 0 && !IsSwrod && Blad && IsMusou)
 	{
-		EffectManager::Instance().PlayEffect(Drunk_Sword, { player.position.x,player.position.y + 5.0f,player.position.z }, player.angle, 7.0f);
+		EffectManager::Instance().PlayEffect(Drunk_Sword, { player.position.x,player.position.y ,player.position.z }, player.angle, 10.0f);
 		IsSwrod = true;
 		Blad = false;
 	}
@@ -307,7 +307,7 @@ void Player::UIRender(float elapsedTime, ID3D11DeviceContext* dc)
 
 	if (hit > 0)
 	{
-		float hitsize = (hit - nisehit) / 10.0f;
+		float hitsize = min((hit - nisehit) / 10.0f,2);
 		for (int count = nisehit, i=0;count > 0;count /= 10,i++)
 		{
 			spriteHITCOUNT->Render(dc, (1100 - (i * 46 * (hitsize + 1))) * screenWidth, (600 - 31 * (hitsize)) * screenHeight, 0, (46 * (hitsize + 1)) * screenWidth, (62 * (hitsize + 1)) * screenHeight, 46 * (count % 10), 0, 46, 62, 0, 1, 1, 1, hittime / 5.0);
@@ -403,11 +403,11 @@ void Player::pAnimation(float elapsedTime,bool isMoving)
 
 	if (!isAttacking && IsMusou) 
 	{
-		setState(isMoving ? State::Sword_Walk : State::Drunk_Idle, true);
+		setState(isMoving ? State::Walking : State::Drunk_Idle, true);
 	}
 	else if (!isAttacking)
 	{
-		setState(isMoving ? State::Sword_Walk : State::Idle, true);
+		setState(isMoving ? State::Walking : State::Idle, true);
 	}
 
 	const float animationSpeed = isAttacking ? attackSpeedMultiplier : 1.0f;
@@ -824,7 +824,8 @@ void Player::AddRandomBlood()
 
 	//使用中の武器は20%、残りは40%
 	int weights[3] = { 40,40,40 };
-	weights[equipped] = 20;
+	if (IsMusou) { weights[equipped] = 0; }
+	else{ weights[equipped] = 20; }
 
 	std::discrete_distribution<int> weaponLottery(weights, weights + 3);
 
