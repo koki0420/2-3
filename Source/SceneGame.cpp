@@ -388,10 +388,17 @@ void SceneGame::Render(float elapsedTime)
 	
 
 
-	rc.highlightColor = { 0.2, 0.2, 0.2, 1 };
+	// í èÌéû
+	rc.highlightColor = { 0.2f, 0.2f, 0.2f, 1.0f };
+	rc.rimColor = { 0.0f, 0.0f, 0.0f, 1.0f };
+	rc.rimEnabled = 0.0f;
+
 	if (player.GetIsMusou())
 	{
-		rc.highlightColor = { 1.0f, 0, 0, 1 };
+		// ñ≥ëoèÛë‘
+	    rc.highlightColor = { 1.0f, 0.0f, 0.0f, 1.0f };
+		rc.rimEnabled = 1.0f;
+		rc.rimColor = { 1.0f, 0.0f, 0.0f, 1.0f };
 	}
 	player.Render(elapsedTime, rc);
 

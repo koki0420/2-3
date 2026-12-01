@@ -55,6 +55,8 @@ private:
 	Microsoft::WRL::ComPtr<ID3D11BlendState> additiveBlendState;
 	Microsoft::WRL::ComPtr<ID3D11BlendState> BlendState;
 
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> trailDepthState;
+
 	//テクスチャ用
 	Microsoft::WRL::ComPtr<ID3D11ShaderResourceView> LineTexture;
 

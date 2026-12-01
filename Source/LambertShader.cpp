@@ -2,6 +2,9 @@
 #include "GpuResourceUtils.h"
 #include "LambertShader.h"
 
+#include <WICTextureLoader.h>
+#include <stdexcept>
+
 LambertShader::LambertShader(ID3D11Device* device)
 {
 	// 頂点シェーダー
@@ -24,6 +27,17 @@ LambertShader::LambertShader(ID3D11Device* device)
 		device,
 		sizeof(CbMaterial),
 		constantBuffer.GetAddressOf());
+
+	HRESULT hr = DirectX::CreateWICTextureFromFile(
+		device,
+		L"Data/Effect/Texture/Aura03_T.png",
+		nullptr,
+		rimTexture.GetAddressOf());
+
+	if (FAILED(hr))
+	{
+		throw std::runtime_error("RimMask texture load failed");
+	}
 }
 
 // 開始処理
@@ -51,9 +65,16 @@ void LambertShader::Update(const RenderContext& rc, const ModelResource::Materia
 
 	// マテリアル用定数バッファ更新
 	CbMaterial cbMaterial{};
+	cbMaterial.rimEnabled = rc.rimEnabled;
+	cbMaterial.rimPower = 2.0f;
+	cbMaterial.rimIntensity = 2.0f;
+	cbMaterial.rimColor = rc.rimColor;
+
+
 	cbMaterial.materialColor = material.color;
 
 	cbMaterial.highlightColor = rc.highlightColor;
+
 	if (rc.high_light)
 	{
 		cbMaterial.highlight = 1.0f;
@@ -73,8 +94,12 @@ void LambertShader::Update(const RenderContext& rc, const ModelResource::Materia
 	// シェーダーリソースビュー設定
 	ID3D11ShaderResourceView* srvs[] =
 	{
-		material.shaderResourceView.Get(),
+		material.shaderResourceView.Get(), // t0
+		nullptr,                   // t1
+		rimTexture.Get()                   // t2
 	};
+
+
 	dc->PSSetShaderResources(0, _countof(srvs), srvs);
 }
 
@@ -93,6 +118,6 @@ void LambertShader::End(const RenderContext& rc)
 	dc->PSSetConstantBuffers(1, _countof(cbs), cbs);
 
 	// シェーダーリソースビュー設定解除
-	ID3D11ShaderResourceView* srvs[] = { nullptr, nullptr };
+	ID3D11ShaderResourceView* srvs[] = { nullptr, nullptr,nullptr };
 	dc->PSSetShaderResources(0, _countof(srvs), srvs);
 }

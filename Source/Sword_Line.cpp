@@ -35,7 +35,7 @@ Sword_Line::Sword_Line()
 	blendDesc.RenderTarget[0].SrcBlend =D3D11_BLEND_ONE;
 	blendDesc.RenderTarget[0].DestBlend =D3D11_BLEND_ONE;
 	blendDesc.RenderTarget[0].BlendOp =D3D11_BLEND_OP_ADD;
-	blendDesc.RenderTarget[0].SrcBlendAlpha =D3D11_BLEND_ONE;
+	blendDesc.RenderTarget[0].SrcBlendAlpha =D3D11_BLEND_SRC_ALPHA;
 	blendDesc.RenderTarget[0].DestBlendAlpha =D3D11_BLEND_ONE;
 	blendDesc.RenderTarget[0].BlendOpAlpha =D3D11_BLEND_OP_ADD;
 	blendDesc.RenderTarget[0].RenderTargetWriteMask =D3D11_COLOR_WRITE_ENABLE_ALL;
@@ -54,6 +54,21 @@ Sword_Line::Sword_Line()
 
 	blendDesc.RenderTarget[0].RenderTargetWriteMask = D3D11_COLOR_WRITE_ENABLE_ALL;
 	device->CreateBlendState(&blendDesc, BlendState.GetAddressOf());
+
+
+	D3D11_DEPTH_STENCIL_DESC depthDesc{};
+	depthDesc.DepthEnable = TRUE;
+	depthDesc.DepthWriteMask = D3D11_DEPTH_WRITE_MASK_ZERO;
+	depthDesc.DepthFunc = D3D11_COMPARISON_LESS_EQUAL;
+	depthDesc.StencilEnable = FALSE;
+
+	HRESULT hr = device->CreateDepthStencilState(
+		&depthDesc,trailDepthState.GetAddressOf());
+
+	if (FAILED(hr))
+	{
+		throw std::runtime_error("Failed to create trail depth state.");
+	}
 	
 
 	D3D11_INPUT_ELEMENT_DESC desc[]
@@ -180,17 +195,19 @@ void Sword_Line::Update(const DirectX::XMFLOAT4X4& weaponTransform)
 				historyCount - 1);
 
 		float alpha =
-			1.0f - t;
+			1.0f - t; 
+
+		float brightness = alpha * alpha;
+
 
 		vertices.push_back(
 			{
 				rootHistory[i],
 				{0.0f, t},
-				{0.6f,0.05f,0.05f,alpha}
+				{0.6f*brightness,0.05f*brightness,0.05f*brightness,alpha}
 			});
 
-		float brightness =
-			alpha * alpha;
+		
 		vertices.push_back(
 			{
 				tipHistory[i],
@@ -208,16 +225,16 @@ void Sword_Line::Update(const DirectX::XMFLOAT4X4& weaponTransform)
 }
 
 
-void Sword_Line::Render(ID3D11DeviceContext* dc,const DirectX::XMFLOAT4X4& viewProjection)
+void Sword_Line::Render(ID3D11DeviceContext* dc, const DirectX::XMFLOAT4X4& viewProjection)
 {
-	
+
 	if (vertices.empty())return;
 
 	CbTrail cb{};
 
-	cb.viewProjection =viewProjection;
+	cb.viewProjection = viewProjection;
 
-	dc->UpdateSubresource(constantBuffer.Get(),0,nullptr,&cb,0,0);
+	dc->UpdateSubresource(constantBuffer.Get(), 0, nullptr, &cb, 0, 0);
 
 	ID3D11Buffer* cbs[]
 	{
@@ -241,10 +258,10 @@ void Sword_Line::Render(ID3D11DeviceContext* dc,const DirectX::XMFLOAT4X4& viewP
 
 	if (FAILED(hr))return;
 
-	memcpy(mapped.pData,vertices.data(),
-		sizeof(TrailVertex) *vertices.size());
+	memcpy(mapped.pData, vertices.data(),
+		sizeof(TrailVertex) * vertices.size());
 
-	dc->Unmap(vertexBuffer.Get(),0);
+	dc->Unmap(vertexBuffer.Get(), 0);
 
 	UINT stride =
 		sizeof(TrailVertex);
@@ -262,22 +279,68 @@ void Sword_Line::Render(ID3D11DeviceContext* dc,const DirectX::XMFLOAT4X4& viewP
 		D3D11_PRIMITIVE_TOPOLOGY_TRIANGLESTRIP);
 
 	dc->IASetInputLayout(inputLayout.Get());
-	dc->VSSetShader(vertexShader.Get(),nullptr,0);
-	dc->PSSetShader(pixelShader.Get(),nullptr,0);
+	dc->VSSetShader(vertexShader.Get(), nullptr, 0);
+	dc->PSSetShader(pixelShader.Get(), nullptr, 0);
 
 	float blendFactor[4] =
 	{
 		1,1,1,1
 	};
 
-	ID3D11SamplerState* sampler =Graphics::Instance().GetSamplerState();
+	ID3D11SamplerState* sampler = Graphics::Instance().GetSamplerState();
 
-	dc->PSSetSamplers(0,1,&sampler);
+	dc->PSSetSamplers(0, 1, &sampler);
 	dc->PSSetShaderResources(0, 1, LineTexture.GetAddressOf());
-	dc->OMSetBlendState(additiveBlendState.Get(),blendFactor,0xffffffff);
 
-	dc->Draw(static_cast<UINT>(vertices.size()),0);
+	// 描画状態を変更する前に保存
+	Microsoft::WRL::ComPtr<ID3D11BlendState> previousBlendState;
+	FLOAT previousBlendFactor[4]{};
+	UINT previousSampleMask = 0;
 
-	dc->OMSetBlendState(BlendState.Get(), blendFactor, 0xFFFFFFFF);
+	dc->OMGetBlendState(
+		previousBlendState.GetAddressOf(),
+		previousBlendFactor,
+		&previousSampleMask);
+
+	Microsoft::WRL::ComPtr<ID3D11DepthStencilState> previousDepthState;
+	UINT previousStencilRef = 0;
+
+	dc->OMGetDepthStencilState(
+		previousDepthState.GetAddressOf(),
+		&previousStencilRef);
+
+	// テクスチャとサンプラー
+
+	ID3D11ShaderResourceView* srv = LineTexture.Get();
+	dc->PSSetShaderResources(0, 1, &srv);
+
+	// 軌跡用ステート
+	dc->OMSetBlendState(
+		additiveBlendState.Get(),
+		blendFactor,
+		0xFFFFFFFF);
+
+	dc->OMSetDepthStencilState(
+		trailDepthState.Get(),
+		0);
+
+	// 1回だけ描画
+	dc->Draw(
+		static_cast<UINT>(vertices.size()),
+		0);
+
+	// 必要ならSRVを解除
+	ID3D11ShaderResourceView* nullSrv = nullptr;
+	dc->PSSetShaderResources(0, 1, &nullSrv);
+
+	// 呼び出し前の状態へ復元
+	dc->OMSetBlendState(
+		previousBlendState.Get(),
+		previousBlendFactor,
+		previousSampleMask);
+
+	dc->OMSetDepthStencilState(
+		previousDepthState.Get(),
+		previousStencilRef);
 }
 
