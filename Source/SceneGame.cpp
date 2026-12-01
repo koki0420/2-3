@@ -179,7 +179,7 @@ void SceneGame::Update(float elapsedTime)
 			{
 				if (target.enemy->GetBlood(i))
 				{
-					player.AddBlood(5.0f);
+					player.AddRandomBlood();
 					target.enemy->SetBlood(i, false);
 
 					//ゲットエフェクト
