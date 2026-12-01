@@ -54,6 +54,7 @@ public:
 
 	Animation* GetBossAnimation() { return boss_anime.get(); }
 
+	bool Get_Middle_Jump() { return middle_boss_Jump; }
 
 private:
 	//ボス
@@ -87,6 +88,9 @@ private:
 
 	//クリア
 	bool clear = false;
+
+	//中ぼすタイマー
+	float middle_boss_timer = 0;
 
 	//タイマー
 	float timer = 0;
