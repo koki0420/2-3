@@ -18,7 +18,7 @@ Boss::Boss(DirectX::XMFLOAT3 pos)
 	weapon.model = std::make_unique<Model>("Data/Model/Weapon/Sword.mdl");
 
 	middle_boss.position = pos;
-	middle_boss.position.y = -15;
+	middle_boss.position.y = -30;
 	middle_boss.scale = { 0.5f,0.5f,0.5f };
 	middle_boss.model = std::make_unique<Model>("Data/Model/Enemy/enemy_midle.mdl");
 
@@ -26,6 +26,7 @@ Boss::Boss(DirectX::XMFLOAT3 pos)
 
 	boss_anime= std::make_unique<Animation>(*boss.model);
 	middle_boss_anime = std::make_unique<Animation>(*middle_boss.model);
+	middle_boss_Jump = true;
 
 	alive = false;
 
@@ -119,8 +120,9 @@ void Boss::Update(float elapsedTime)
 
 	if(!(dead))
 	{
+		//’†ƒ{ƒX
 		dyingStarted = false;
-		if (middle_boss_direction <= 100)
+		if (middle_boss_count>=2)
 		{
 			bool anime = true;
 			if (middle_boss_anime->IsPlaying("Jump"))anime = false;
@@ -130,6 +132,7 @@ void Boss::Update(float elapsedTime)
 				middle_boss_anime->PlayAnimation("Jump", false);
 				jump_effect_play = false;
 			}
+			middle_boss_count = 0;
 		}
 		else
 		{
@@ -137,8 +140,30 @@ void Boss::Update(float elapsedTime)
 			{
 				middle_boss_anime->PlayAnimation("Roaring", false);
 				attack_anime = true;
-				idle_anime = true;;
+				idle_anime = true;
+				middle_boss_count += 1;
 			}
+		}
+
+		if (middle_boss_anime->IsPlaying("Jump") && 
+			middle_boss_anime->GetCurrentFrame() >= 54&& middle_boss_anime->GetCurrentFrame() <= 55)
+		{
+			middle_boss_Jump = false;
+			middle_boss.position.y = 50.0f;
+		}
+		if (!(middle_boss_Jump))
+		{
+			middle_boss.position.x = Target.x;
+			middle_boss.position.z = Target.z;
+			boss.position.z = Target.z;
+			boss.position.x = Target.x;
+			timer += elapsedTime;
+		}
+		if (timer >= 3.0f)
+		{
+			middle_boss.position.y = -30;
+			middle_boss_Jump = true;
+			timer = 0;
 		}
 
 		if (boss_direction<=100)
@@ -235,9 +260,6 @@ void Boss::Update(float elapsedTime)
 		}
 	}
 
-
-	
-
 	
 	if (boss_count >= 2&& dead)clear=true;
 	if (alive)
@@ -246,7 +268,10 @@ void Boss::Update(float elapsedTime)
 		if (boss_count < 2)
 		{
 			middle_boss.UpdateTransform();
-			middle_boss_anime->Update(elapsedTime);
+			if (middle_boss_Jump)
+			{
+				middle_boss_anime->Update(elapsedTime);
+			}
 		}
 		else
 		{

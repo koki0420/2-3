@@ -65,6 +65,7 @@ private:
 	bool walk_anime = true;
 	bool attack_anime = true;
 	bool death_anime = true;
+	bool Hit_anime = true;
 
 	bool alive=true;
 	bool arrive = true;
@@ -74,8 +75,6 @@ private:
 
 	float timer = 0;
 	float nextTimer = 0;
-
-
 
 	bool knockback = false;
 	float knockback_length = 2.0f;

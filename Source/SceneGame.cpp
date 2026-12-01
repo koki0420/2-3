@@ -17,6 +17,7 @@
 
 #include "audio.h"
 #include "AudioResource.h"
+#include <ScenePause.h>
 
 #define BOSS_MAX 1000
 
@@ -87,6 +88,7 @@ void SceneGame::Initialize()
 	EnemyManager::Instance().Target(player.GetPosition());
 
 	HitEffect = EffectManager::Instance().CreateEffect("Data/Effect/Hit.efkefc");
+	GetBlad_Effect = EffectManager::Instance().CreateEffect("Data/Effect/Blad.efkefc");
 
 
 	DirectX::XMStoreFloat4x4(
@@ -95,6 +97,8 @@ void SceneGame::Initialize()
 		DirectX::XMLoadFloat4x4(&camera.GetProjection()));
 
 	hasPreviousViewProjection = false;
+
+	ScenePause::Instance().SetPaues(false);
 }	
 
 void SceneGame::Finalize()
@@ -105,7 +109,9 @@ void SceneGame::Finalize()
 
 void SceneGame::Update(float elapsedTime)
 {
-	enemy_timer += 1*elapsedTime;
+
+	
+	enemy_timer += elapsedTime;
 	//敵
 	{
 		if (enemy_timer >= 1)
@@ -129,6 +135,7 @@ void SceneGame::Update(float elapsedTime)
 	player.Update(elapsedTime, stage, camera);
 
 	//ボス
+	if(enemy_num<=0)
 	{
 		boss.BOSS->TargetPos(player.GetPosition());
 		boss.BOSS->Update(elapsedTime);
@@ -138,10 +145,7 @@ void SceneGame::Update(float elapsedTime)
 	if (Boss_Dead)
 	{
 		boss.BOSS->Boss_Dead(Boss_Dead);
-		if (boss.hp <= 0)
-		{
-			boss.hp = BOSS_MAX;
-		}
+		
 		if (!(boss.BOSS->Boss_Alive()))
 		{
 			Respawn();
@@ -164,6 +168,7 @@ void SceneGame::Update(float elapsedTime)
 
 	//敵の処理
 	{
+		DirectX::XMFLOAT3 EffectPlayer = player.GetPosition();
 		
 		enemy_num = 0;
 		for (size_t i = 0;i < enemies.size();++i)
@@ -176,6 +181,11 @@ void SceneGame::Update(float elapsedTime)
 				{
 					player.AddRandomBlood();
 					target.enemy->SetBlood(i, false);
+
+					//ゲットエフェクト
+					EffectManager::Instance().PlayEffect(GetBlad_Effect, 
+						{EffectPlayer.x,EffectPlayer.y+5.0f,EffectPlayer.z}, player.GetAngle(), 10.0f);
+
 				}
 				
 			}
@@ -191,7 +201,7 @@ void SceneGame::Update(float elapsedTime)
 				target.hp -= player.GetPAtkDmg();
 				cameraController.SetBloodAttack(player.GetBlood());
 				DirectX::XMFLOAT3 epos = target.enemy->GetPos();
-				HitEffect->Play({ epos.x,epos.y + 10.0f,epos.z }, 5.0f);
+				HitEffect->Play({ epos.x,epos.y + 10.0f,epos.z }, 10.0f);
 				if (target.hp <= 0.0f)
 				{
 					DefeatEnemy(i);
@@ -229,7 +239,6 @@ void SceneGame::Update(float elapsedTime)
 
 				if (boss.hp <= 0.0f)
 				{
-					if (Boss_Dead == false)boss.hp = BOSS_MAX;
 					Boss_Dead = true;
 				}
 			}
@@ -280,6 +289,16 @@ void SceneGame::Update(float elapsedTime)
 			SceneManager::Instance().ChangeScene(new SceneResult);
 		}
 		clearTimer += elapsedTime;
+	}
+
+	{
+		static int pause_time = 0;
+		pause_time += 1;
+		if (GetAsyncKeyState(VK_ESCAPE) & 0x0001)
+		{
+			if (pause_time >= 10)ScenePause::Instance().SetPaues(true);
+			if (ScenePause::Instance().GetPause())pause_time = 0;
+		}
 	}
 }
 
@@ -366,10 +385,14 @@ void SceneGame::Render(float elapsedTime)
 		0);
 
 
-	EffectManager::Instance().Render(rc.camera->GetView(), rc.camera->GetProjection());
+	
 
 
 	rc.highlightColor = { 0.2, 0.2, 0.2, 1 };
+	if (player.GetIsMusou())
+	{
+		rc.highlightColor = { 1.0f, 0, 0, 1 };
+	}
 	player.Render(elapsedTime, rc);
 
 	rc.highlightColor = { 0.5, 0.0, 0.5, 1 };
@@ -382,6 +405,7 @@ void SceneGame::Render(float elapsedTime)
 		rc.camera->GetProjection()
 	);
 
+	EffectManager::Instance().Render(rc.camera->GetView(), rc.camera->GetProjection());
 
 	if (showEnemyHitBoxes)
 	{
@@ -402,10 +426,9 @@ void SceneGame::Render(float elapsedTime)
 		spritekey->Render(dc, 1180 * screenWidth, 550 * screenHeight, 0, 45 * screenWidth, 30 * screenHeight,0,0,100,60, 0, 1, 1, 1, 1);
 		sprite->Render(dc,1240 * screenWidth, 550 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight,0,10,120,30, 0, 1, 1, 1, 1);
 
-		
-		spritemouse->Render(dc, 1200 * screenWidth, 400 * screenHeight, 0, 24 * screenWidth, 32 * screenHeight,0,0,67,105, 0, 1, 1, 1, 1);
+		spritemouse->Render(dc, 1200 * screenWidth, 400 * screenHeight, 0, 24 * screenWidth, 32 * screenHeight, 0, 135, 67, 105, 0, 1, 1, 1, 1);
 		sprite->Render(dc, 1240 * screenWidth, 400 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight,0,70 ,120,30, 0, 1, 1, 1, 1);
-		spritemouse->Render(dc, 1200 * screenWidth, 450 * screenHeight, 0, 24 * screenWidth, 32 * screenHeight,0,135, 67, 105, 0, 1, 1, 1, 1);
+		spritemouse->Render(dc, 1200 * screenWidth, 450 * screenHeight, 0, 24 * screenWidth, 32 * screenHeight, 0, 0, 67, 105, 0, 1, 1, 1, 1);
 		sprite->Render(dc, 1220 * screenWidth, 450 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight, 0, 100, 120, 30, 0, 1, 1, 1, 1);
 		
 
