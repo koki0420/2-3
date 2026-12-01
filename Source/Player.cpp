@@ -346,11 +346,11 @@ void Player::pAnimation(float elapsedTime,bool isMoving)
 
 	if (!isAttacking && IsMusou) 
 	{
-		setState(isMoving ? State::Sword_Walk : State::Drunk_Idle, true);
+		setState(isMoving ? State::Walking : State::Drunk_Idle, true);
 	}
 	else if (!isAttacking)
 	{
-		setState(isMoving ? State::Sword_Walk : State::Idle, true);
+		setState(isMoving ? State::Walking : State::Idle, true);
 	}
 
 	const float animationSpeed = isAttacking ? attackSpeedMultiplier : 1.0f;
@@ -767,7 +767,8 @@ void Player::AddRandomBlood()
 
 	//使用中の武器は20%、残りは40%
 	int weights[3] = { 40,40,40 };
-	weights[equipped] = 20;
+	if (IsMusou) { weights[equipped] = 0; }
+	else{ weights[equipped] = 20; }
 
 	std::discrete_distribution<int> weaponLottery(weights, weights + 3);
 
