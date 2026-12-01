@@ -228,7 +228,7 @@ void SceneGame::Update(float elapsedTime)
 	//ボスの処理
 	{
 		//ボスへのダメージ
-		if (boss.BOSS->Boss_Alive())
+		if (boss.BOSS->Boss_Alive()&&boss.BOSS->Get_Middle_Jump())
 		{
 			if (player.CheckAttackHit(0, boss.BOSS->GetPos(),
 				40.0f))

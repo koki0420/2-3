@@ -13,6 +13,8 @@ void ScenePause::Initialize()
 
 	Pause = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/PAUSE.png");
 
+	Alpha= std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/Alpha.png");
+
 	Click = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[0]);
 }
 
@@ -71,10 +73,19 @@ void ScenePause::Render()
 		float spriteHeight = 256 * screenHeight / 1080;
 		float positionX = screenWidth - spriteWidth;
 		float positionY = screenHeight - spriteHeight;
+
+
 		Title->Render(dc, positionX - 1100 * screenWidth / 1920, positionY - 70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
 
 		Exit->Render(dc, positionX - 900 * screenHeight / 1920, positionY - 70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
 	
+
+		// 2Dスプライト描画
+		{
+			spriteWidth = 1920 * screenWidth / 1920;
+			spriteHeight = 1080 * screenHeight / 1080;
+			Alpha->Render(dc, 0, 0, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 0.5f);
+		}
 		Pause->Render(dc,400 * (screenWidth / 1280),50*(screenHeight / 720), 0, 187*3, 140*3, 0, 1, 1, 1, 1);
 	}
 	
