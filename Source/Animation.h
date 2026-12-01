@@ -31,10 +31,10 @@ public:
 
 
 	//ƒtƒŒ[ƒ€æ“¾
-	int Animation::GetCurrentFrame() const
+	float Animation::GetCurrentFrame() const
 	{
 		constexpr float FPS = 60.0f;
-		return static_cast<int>(animationSeconds*FPS);
+		return animationSeconds*FPS;
 	}
 
 
