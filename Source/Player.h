@@ -420,6 +420,7 @@ private:
     Effect* Drunk_Fight = nullptr;
     Effect* Drunk_Aura = nullptr;
     Effect* Drunk_Finish = nullptr;
+    Effect* Drunk_Sysch = nullptr;
 
     bool IsSwrod;
     bool IsFight;

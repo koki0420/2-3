@@ -261,6 +261,9 @@
     <ClCompile Include="Source\MotionBlur.cpp">
       <Filter>CPP</Filter>
     </ClCompile>
+    <ClCompile Include="Source\ScenePause.cpp">
+      <Filter>CPP</Filter>
+    </ClCompile>
   </ItemGroup>
   <ItemGroup>
     <ClInclude Include="Source\Animation.h">
@@ -450,6 +453,9 @@
       <Filter>header</Filter>
     </ClInclude>
     <ClInclude Include="Source\MotionBlur.h">
+      <Filter>header</Filter>
+    </ClInclude>
+    <ClInclude Include="Source\ScenePause.h">
       <Filter>header</Filter>
     </ClInclude>
   </ItemGroup>

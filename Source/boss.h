@@ -91,6 +91,9 @@ private:
 	//タイマー
 	float timer = 0;
 
+	bool middle_boss_Jump = false;
+	int middle_boss_count = 0;
+
 	bool idle_anime = true;
 	bool walk_anime = true;
 	bool attack_anime = false;

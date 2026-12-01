@@ -28,6 +28,7 @@ Player::Player()
 	Drunk_Fight = EffectManager::Instance().CreateEffect("Data/Effect/Kick.efkefc");
 	Drunk_Aura = EffectManager::Instance().CreateEffect("Data/Effect/Drunk_aura.efkefc");
 	Drunk_Finish = EffectManager::Instance().CreateEffect("Data/Effect/Drunk_Finish.efkefc");
+	Drunk_Sysch = EffectManager::Instance().CreateEffect("Data/Effect/Drunk_Sysch.efkefc");
 
 	IsSwrod = true;
 	IsFight = true;
@@ -244,7 +245,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	//酩酊剣
 	if (animation->GetCurrentFrame() >= 0 && !IsSwrod && Blad && IsMusou)
 	{
-		EffectManager::Instance().PlayEffect(Drunk_Sword, { player.position.x,player.position.y + 5.0f,player.position.z }, player.angle, 7.0f);
+		EffectManager::Instance().PlayEffect(Drunk_Sword, { player.position.x,player.position.y ,player.position.z }, player.angle, 10.0f);
 		IsSwrod = true;
 		Blad = false;
 	}
@@ -260,7 +261,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	//酩酊鎌
 	if (animation->GetCurrentFrame() >= 0 && !IsSlash && Blad && IsMusou)
 	{
-
+		EffectManager::Instance().PlayEffect(Drunk_Sysch, { player.position.x,player.position.y + 5.0f,player.position.z }, player.angle, 7.0f);
 		IsSlash = true;
 		Blad = false;
 	}
@@ -402,11 +403,11 @@ void Player::pAnimation(float elapsedTime,bool isMoving)
 
 	if (!isAttacking && IsMusou) 
 	{
-		setState(isMoving ? State::Sword_Walk : State::Drunk_Idle, true);
+		setState(isMoving ? State::Walking : State::Drunk_Idle, true);
 	}
 	else if (!isAttacking)
 	{
-		setState(isMoving ? State::Sword_Walk : State::Idle, true);
+		setState(isMoving ? State::Walking : State::Idle, true);
 	}
 
 	const float animationSpeed = isAttacking ? attackSpeedMultiplier : 1.0f;
@@ -823,7 +824,8 @@ void Player::AddRandomBlood()
 
 	//使用中の武器は20%、残りは40%
 	int weights[3] = { 40,40,40 };
-	weights[equipped] = 20;
+	if (IsMusou) { weights[equipped] = 0; }
+	else{ weights[equipped] = 20; }
 
 	std::discrete_distribution<int> weaponLottery(weights, weights + 3);
 

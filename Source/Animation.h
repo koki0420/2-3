@@ -29,6 +29,7 @@ public:
 	void PlayAnimation(int index, bool loop);
 	void PlayAnimation(const char* name, bool loop);
 
+
 	//ƒtƒŒ[ƒ€æ“¾
 	int Animation::GetCurrentFrame() const
 	{
