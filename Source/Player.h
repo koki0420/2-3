@@ -18,7 +18,7 @@
 #define PLAYER_ATTACK_DAMAGE 34//初期値
 #define PLAYER_ATTACK_RADIUS 10//初期値
 #define PLAYER_ATTACK_DISTANCE 10//初期値
-#define BLOOD_GAUGE_MAX 100
+#define BLOOD_GAUGE_MAX 200
 
 class Player
 {
@@ -125,11 +125,14 @@ protected:
    
     //血ゲージの番号だけを求める関数
     int GetBloodGaugeIndex() const;
+
     //無双状態へ
     void ChangeMusouMode();
     void UpdateMusouMode(float elapsedTime);
+
     //入力、移動処理(カメラ含む
     bool InputMove(float elapsedTime,Camera camera);
+
     bool wasMoving = false;
     DirectX::XMFLOAT3 moveFront = { 0,0,1 };
     DirectX::XMFLOAT3 moveRight = { 1,0,0 };
@@ -145,9 +148,15 @@ protected:
     bool wasDodgePressed = false;
 
     float dodgeTime = 0.0f;
-    float dodgeDuration = 0.45f;        // 回避にかかる時間
-    float dodgeDistance = 50.0f;       // 回避する距離
+    float dodgeDuration = 0.4f;       // 回避にかかる時間
+    float dodgeMoveDuration = 0.2f;   // 移動を終えるまでの時間
+    float dodgeDistance = 45.0f;       // 回避する距離
     float dodgeInvincibleTime = 0.25f;
+
+    bool isRunning = false;
+    float walkTime = 0.0f;
+    float runStartTime = 1.0f;//    難病歩いたら走りへ変わるか
+    float runSpeedMultiplier = 1.5f;//走ると時の速度倍率
 
     // 回避開始時の方向を保存する
     DirectX::XMFLOAT3 dodgeDirection = { 0, 0, 1 };
@@ -191,7 +200,7 @@ private:
     //血液攻撃コスト
     float bloodCosts[3] = { 10.0f,15.0f,5.0f };
     //無双モードでの血液消費量
-    float bloodGaugeConsumption[3] = { 2.5f,3.3f,2.0f };// { 10.0f,12.0f,2.5f };
+    float bloodGaugeConsumption[3] = { 5.0f,6.6f,4.0f };// { 10.0f,12.0f,2.5f };
 
     //攻撃判定一つの設定
     struct HitSetting
@@ -205,6 +214,13 @@ private:
         float sideOffset = 0.0f;//正なら右、負なら左
     };
 
+    struct AttackMove
+    {
+        float start = 0.0f;//移動開始
+        float end = 0.0f;//移動終了
+        float distance = 0.0f;//進む距離
+    };
+
     //1つのアニメーションに、複数の攻撃判定を含めるように
     struct AttackMotion
     {
@@ -213,6 +229,9 @@ private:
         float animationSpeed = 1.0f;
         int hitCount = 1;//攻撃判定を出す回数
         HitSetting hits[10]{};
+
+        int moveCount = 0;
+        AttackMove moves[5]{};
     };
 
     //攻撃時、アニメーションが順番に再生される
@@ -233,9 +252,11 @@ private:
             {1,/*アニメーション数 */
                 {
                     {
-                        State::Sword_Attack1,2.2f,1.0f,9,/*motion,duration,motionSpeed,判定回数*/
+                        /*motion,duration,motionSpeed,判定回数*/
+                        State::Sword_Attack1,2.2f,1.0f,9,
                         {
-                            {0.35f, 0.45f, 10.0f, 8.0f, 20.0f,15.0f},/*start,end,radius,distance,damage,sideOffset*/
+                         /*start,end,radius,distance,damage,sideOffset*/
+                            {0.35f, 0.45f, 10.0f, 8.0f, 20.0f,15.0f},
                             {0.45f, 0.55f, 12.0f, 10.0f, 20.0f},
                             {0.55f, 0.65f, 10.0f, 8.0f, 20.0f,-15.0f},
 
@@ -246,6 +267,13 @@ private:
                             {1.55f, 1.65f, 10.0f, 8.0f, 20.0f,15.0f},
                             {1.65f, 1.75f, 12.0f, 10.0f, 20.0f},
                             {1.75f, 1.85f, 10.0f, 8.0f, 20.0f,-15.0f}
+                        },
+                         3,//移動の回数
+                        {
+                              //開始、終了、移動距離
+                             {0.3f,0.45f,5.0f},
+                             {0.9f,1.05f,5.0f},
+                             {1.5f,1.75f,8.0f}
                         }
                     }
                 }
@@ -267,6 +295,13 @@ private:
                             {1.55f, 1.65f, 18.0f, 8.0f, 35.0f,20.0f},
                             {1.65f, 1.75f, 20.0f, 10.0f, 35.0f},
                             {1.75f, 1.85f, 18.0f, 8.0f, 35.0f,-20.0f}
+                        },
+                        3,//移動の回数
+                        {
+                            //開始、終了、移動距離
+                            {0.3f,0.45f,5.0f},
+                            {0.9f,1.05f,5.0f},
+                            {1.5f,1.75f,8.0f}
                         }
                     }
                 }
@@ -277,9 +312,9 @@ private:
                     {
                         State::Drunk_Sword, 3.1f, 1.0f, 3,
                         {
-                            {0.3f, 0.8f, 30.0f, 15.0f, 45.0f},
-                            {1.0f, 1.5f, 34.0f, 15.0f, 50.0f},
-                            {1.8f, 2.5f, 35.0f, 15.0f, 50.0f}
+                            {0.3f, 0.8f, 35.0f, 15.0f, 45.0f},
+                            {1.0f, 1.5f, 40.0f, 15.0f, 50.0f},
+                            {1.8f, 2.5f, 50.0f, 15.0f, 50.0f}
                         }
                     }
                 }
@@ -364,11 +399,15 @@ private:
                     {
                         State::Fight_kick,1.2f,1.0f,3,
                         {
-                            {0.125f,0.25f,15.0f,10.0f,20.0f},
-                            {0.2f,0.35f,15.0f,20.0f,20.0f},
-                            {0.3f,0.45f,20.0f,35.0f,80.0f}
-                        }
+                            {0.125f,0.25f,20.0f,5.0f,20.0f},
+                            {0.2f,0.35f,20.0f,15.0f,20.0f},
+                            {0.3f,0.45f,30.0f,25.0f,80.0f}
+                        },
+                        1,
+                        {0.13f,0.3f,20.0f}
+
                     },
+                    
                 },            
             }
         },
@@ -377,22 +416,17 @@ private:
     AttackSetting currentAttackSetting{};
     int currentMotionIndex = 0;
     int currentHitIndex = -1;
-    //float attackDamageMultiplier = 1.0f;
     float attackModeSpeedMultiplier = 1.0f;
-    //血液攻撃倍率
-    //float bloodMultipliers[3] = { 1.8f,2.0f,5.0f };
     //無双モード
     bool IsMusou = false;
-    //攻撃倍率
-    // float bloodAttackMultiplier = 1.0f;
     //攻撃の再生倍率
     float attackSpeedMultiplier = 1.0f;
     
     bool Blood_Attack = false;
 
     //血ゲージ回復量
-    int bloodRecoveryMin = 5;//最小
-    int bloodRecoveryMax = 15;//最大
+    int bloodRecoveryMin = 2;//最小
+    int bloodRecoveryMax = 5;//最大
 
     //UI
     std::unique_ptr<Sprite> spriteGauge = nullptr;
