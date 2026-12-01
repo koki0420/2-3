@@ -405,16 +405,19 @@ void SceneGame::Render(float elapsedTime)
 		float screenWidth = static_cast<float>(Graphics::Instance().GetScreenWidth()) / 1280;
 		float screenHeight = static_cast<float>(Graphics::Instance().GetScreenHeight()) / 720;
 		
-		spritekey->Render(dc, 1210 * screenWidth, 500 * screenHeight, 0, 15 * screenWidth, 30 * screenHeight,0,70,30,60, 0, 1, 1, 1, 1);
-		sprite->Render(dc,1240 * screenWidth, 500 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight,0,40,120,25, 0, 1, 1, 1, 1);
-		spritekey->Render(dc, 1180 * screenWidth, 550 * screenHeight, 0, 45 * screenWidth, 30 * screenHeight,0,0,100,60, 0, 1, 1, 1, 1);
-		sprite->Render(dc,1240 * screenWidth, 550 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight,0,10,120,30, 0, 1, 1, 1, 1);
-
-		spritemouse->Render(dc, 1200 * screenWidth, 400 * screenHeight, 0, 24 * screenWidth, 32 * screenHeight, 0, 135, 67, 105, 0, 1, 1, 1, 1);
-		sprite->Render(dc, 1240 * screenWidth, 400 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight,0,70 ,120,30, 0, 1, 1, 1, 1);
-		spritemouse->Render(dc, 1200 * screenWidth, 450 * screenHeight, 0, 24 * screenWidth, 32 * screenHeight, 0, 0, 67, 105, 0, 1, 1, 1, 1);
-		sprite->Render(dc, 1220 * screenWidth, 450 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight, 0, 100, 120, 30, 0, 1, 1, 1, 1);
 		
+		spritekey->Render(dc, 1180 * screenWidth, 505 * screenHeight, 0, 45 * screenWidth, 30 * screenHeight,0,0,100,60, 0, 1, 1, 1, 1);
+		sprite->Render(dc,1240 * screenWidth, 500 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight,0,0,101,30, 0, 1, 1, 1, 1);
+
+		spritemouse->Render(dc, 1200 * screenWidth, 405 * screenHeight, 0, 24 * screenWidth, 32 * screenHeight, 0, 135, 67, 105, 0, 1, 1, 1, 1);
+		sprite->Render(dc, 1240 * screenWidth, 400 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight,0,60 ,101,30, 0, 1, 1, 1, 1);
+		spritemouse->Render(dc, 1190 * screenWidth, 455 * screenHeight, 0, 24 * screenWidth, 32 * screenHeight, 0, 0, 67, 105, 0, 1, 1, 1, 1);
+		sprite->Render(dc, 1220 * screenWidth, 450 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight, 0, 90, 101, 30, 0, 1, 1, 1, 1);
+		
+		{
+			spritekey->Render(dc, 1210 * screenWidth, 550 * screenHeight, 0, 15 * screenWidth, 30 * screenHeight, 0, 70, 30, 60, 0, 1, 1, 1, 1);
+			sprite->Render(dc, 1240 * screenWidth, 550 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight, 0, 30, 101, 30, 0, 1, 1, 1, 1);
+		}
 
 		player.UIRender(elapsedTime, dc);
 		if (boss.BOSS->Clear())
@@ -427,6 +430,7 @@ void SceneGame::Render(float elapsedTime)
 		}
 		if (boss.BOSS->Boss_Alive())
 		{
+			spriteHP->Render(dc, 360, 10, 0, 480, 16, 14, 48, 100, 32, 0, 0, 0, 0, 1);
 			spriteHP->Render(dc, 360, 10, 0, 480 * (boss.hp/BOSS_MAX), 16, 14, 48, 100 * (boss.hp / BOSS_MAX), 32, 0, 1, 1, 1, 1);
 		}
 		else

@@ -306,7 +306,7 @@ void Player::UIRender(float elapsedTime, ID3D11DeviceContext* dc)
 
 	if (hit > 0)
 	{
-		float hitsize = (hit - nisehit) / 10.0f;
+		float hitsize = min((hit - nisehit) / 10.0f,2);
 		for (int count = nisehit, i=0;count > 0;count /= 10,i++)
 		{
 			spriteHITCOUNT->Render(dc, (1100 - (i * 46 * (hitsize + 1))) * screenWidth, (600 - 31 * (hitsize)) * screenHeight, 0, (46 * (hitsize + 1)) * screenWidth, (62 * (hitsize + 1)) * screenHeight, 46 * (count % 10), 0, 46, 62, 0, 1, 1, 1, hittime / 5.0);
