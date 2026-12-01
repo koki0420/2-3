@@ -279,7 +279,7 @@ void Player::UIRender(float elapsedTime, ID3D11DeviceContext* dc)
 	spriteHP->Render(dc, 60*screenWidth, 50 * screenHeight, 0,( 480 * (hp / PLAYER_HP_MAX))* screenWidth, 32 * screenHeight, 8, 48, 112 * (hp / PLAYER_HP_MAX), 32, 0, 1, 1, 1, 1);
 	spriteW[GetBloodGaugeIndex()]->Render(dc, 10* screenWidth, 50 * screenHeight, 0, 56* screenWidth, 56 * screenHeight, 0, 0, 134, 134, 0, 1, 1, 1, 1);
 	spriteGauge->Render(dc, 50 * screenWidth, 82 * screenHeight, 0, 280 * screenWidth, 28 * screenHeight, 0, 48, 128 , 32, 0, 1, 1, 1, 1);
-	spriteWP->Render(dc, 50* screenWidth, 82 * screenHeight, 0,( 280 * (bloodGauge[GetBloodGaugeIndex()] / 100))* screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[GetBloodGaugeIndex()] / 100), 32, 0, 1, 1, 1, 1);
+	spriteWP->Render(dc, 50* screenWidth, 82 * screenHeight, 0,( 280 * (bloodGauge[GetBloodGaugeIndex()] / BLOOD_GAUGE_MAX))* screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[GetBloodGaugeIndex()] / BLOOD_GAUGE_MAX), 32, 0, 1, 1, 1, 1);
 
 	
 	
@@ -291,14 +291,14 @@ void Player::UIRender(float elapsedTime, ID3D11DeviceContext* dc)
 		{
 
 			spriteGauge->Render(dc, 80*screenWidth, (500 + 32 * i) * screenHeight, 0, 280 * screenWidth, 28 * screenHeight, 0, 48, 128, 32, 0, 1, 1, 1, 1);
-			spriteWP->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0,( 280 * (bloodGauge[i] / 100)) * screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[i] / 100), 32, 0, 1, 1, 1, 1);
+			spriteWP->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0,( 280 * (bloodGauge[i] / BLOOD_GAUGE_MAX)) * screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[i] / BLOOD_GAUGE_MAX), 32, 0, 1, 1, 1, 1);
 			spriteW[i]->Render(dc, 60 * screenWidth, (500 + 32 * i) * screenHeight, 0, 28 * screenWidth, 28 * screenHeight, 0, 0, 134, 134, 0, 1, 1, 1, 1);
 		}
 		else
 		{
 			
 			spriteGauge->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0, 280 * screenWidth, 28 * screenHeight, 0, 48, 128, 32, 0, 1, 1, 1, 0.5);
-			spriteWP->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0, (280 * (bloodGauge[i] / 100)) * screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[i] / 100), 32, 0, 1, 1, 1, 0.5);
+			spriteWP->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0, (280 * (bloodGauge[i] / BLOOD_GAUGE_MAX)) * screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[i] / BLOOD_GAUGE_MAX), 32, 0, 1, 1, 1, 0.5);
 			spriteW[i]->Render(dc, 60 * screenWidth, (500 + 32 * i) * screenHeight, 0, 28 * screenWidth, 28 * screenHeight, 0, 0, 134, 134, 0, 1, 1, 1, 1);
 		}
 		
