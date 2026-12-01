@@ -65,6 +65,8 @@ public:
     bool GetBlood() { return Blood_Attack; }
 
     float GetBloddCosts(int weapon) { return bloodCosts[weapon]; }
+   
+    float GetGauge() { return bloodGauge[GetBloodGaugeIndex()]; }
 
 
 

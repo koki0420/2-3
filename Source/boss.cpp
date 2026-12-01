@@ -1,6 +1,7 @@
 #include"boss.h"
 #include <ctime>
 #include <imgui.h>
+#include <Graphics.h>
 
 #define Y 25
 
@@ -50,7 +51,6 @@ void Boss::Update(float elapsedTime)
 {
 	timer += elapsedTime;
 
-	timer += elapsedTime;
 	float middle_boss_direction = DirectX::XMVectorGetX
 	(DirectX::XMVector3Length
 	(DirectX::XMVectorSubtract
@@ -61,15 +61,14 @@ void Boss::Update(float elapsedTime)
 	(DirectX::XMVectorSubtract
 	(DirectX::XMLoadFloat3(&Target), DirectX::XMLoadFloat3(&boss.position))));
 
-
+	//中ボス
 	{
 		float dx = Target.x - middle_boss.position.x;   // 0 - pos.x
 		float dz = Target.z - middle_boss.position.z;
 
-
+		
 		// Y軸回転（Yaw）
 		{
-			//enemy.angle.y = atan2f(dx, dz);
 			float targetAngle = atan2f(dx, dz);
 
 			float dif = targetAngle - middle_boss.angle.y;
@@ -89,12 +88,12 @@ void Boss::Update(float elapsedTime)
 			}
 		}
 	}
-
+	//ボス
 	{
 		float dx = Target.x - boss.position.x;   // 0 - pos.x
 		float dz = Target.z - boss.position.z;
 
-
+		
 		// Y軸回転（Yaw）
 		{
 			//enemy.angle.y = atan2f(dx, dz);
@@ -120,54 +119,59 @@ void Boss::Update(float elapsedTime)
 
 	if(!(dead))
 	{
-		//中ボス
 		dyingStarted = false;
-		if (middle_boss_count>=2)
-		{
-			bool anime = true;
-			if (middle_boss_anime->IsPlaying("Jump"))anime = false;
-			if (anime)
+		//中ボス
+		{	
+			if (middle_boss_count >= 2)
 			{
-				//中ボス
-				middle_boss_anime->PlayAnimation("Jump", false);
-				jump_effect_play = false;
+				bool anime = true;
+				if (middle_boss_anime->IsPlaying("Jump"))anime = false;
+				if (anime)
+				{
+
+					middle_boss_anime->PlayAnimation("Jump", false);
+					jump_effect_play = false;
+				}
+				middle_boss_count = 0;
 			}
-			middle_boss_count = 0;
-		}
-		else
-		{
-			if (!(middle_boss_anime->IsPlaying()))
+			else
 			{
-				middle_boss_anime->PlayAnimation("Roaring", false);
-				attack_anime = true;
-				idle_anime = true;
-				middle_boss_count += 1;
+				if (!(middle_boss_anime->IsPlaying()))
+				{
+					middle_boss_anime->PlayAnimation("Roaring", false);
+					attack_anime = true;
+					idle_anime = true;
+					middle_boss_count += 1;
+				}
+			}
+
+			if (middle_boss_anime->IsPlaying("Jump") &&
+				middle_boss_anime->GetCurrentFrame() >= 52.0f&& middle_boss_anime->GetCurrentFrame() <= 52.7f)
+			{
+				middle_boss_Jump = false;
+				middle_boss.position.y = 50.0f;
+			}
+			if (!(middle_boss_Jump))
+			{
+				if (middle_boss_timer <= 3.0f)
+				{
+					middle_boss.position.x = Target.x;
+					middle_boss.position.z = Target.z;
+					boss.position.z = Target.z;
+					boss.position.x = Target.x;
+				}
+				middle_boss_timer += elapsedTime;
+			}
+			if (middle_boss_timer >= 4.0f)
+			{
+				middle_boss.position.y = -30;
+				middle_boss_Jump = true;
+				middle_boss_timer = 0;
 			}
 		}
-
-		if (middle_boss_anime->IsPlaying("Jump") && 
-			middle_boss_anime->GetCurrentFrame() >= 54&& middle_boss_anime->GetCurrentFrame() <= 55)
-		{
-			middle_boss_Jump = false;
-			middle_boss.position.y = 50.0f;
-		}
-		if (!(middle_boss_Jump))
-		{
-			middle_boss.position.x = Target.x;
-			middle_boss.position.z = Target.z;
-			boss.position.z = Target.z;
-			boss.position.x = Target.x;
-			timer += elapsedTime;
-		}
-		if (timer >= 3.0f)
-		{
-			middle_boss.position.y = -30;
-			middle_boss_Jump = true;
-			timer = 0;
-		}
-
+		//ボス
 		if (boss_direction<=100)
-		{//ボス
+		{
 			{
 
 				if (attack_anime)
@@ -294,7 +298,6 @@ void Boss::Update(float elapsedTime)
 					w_trans = (w_trans * g_trans) * p_trans;
 					DirectX::XMStoreFloat4x4(&weapon.transform, w_trans);
 
-
 					break;
 				}
 			}
@@ -329,11 +332,36 @@ void Boss::Render(const RenderContext& immediate_context, ModelRenderer* rendere
 {
 	if (alive)
 	{
-		if (boss_count < 2)renderer->Render(immediate_context, middle_boss.transform, middle_boss.model.get(), ShaderId::Lambert);
+		if (boss_count < 2)
+		{
+			renderer->Render(immediate_context, middle_boss.transform, middle_boss.model.get(), ShaderId::Lambert);
+			
+		}
 		else
 		{
 			renderer->Render(immediate_context, boss.transform, boss.model.get(), ShaderId::Lambert);
 			renderer->Render(immediate_context, weapon.transform, weapon.model.get(), ShaderId::Lambert);
 		}
+
+#if _DEBUG
+
+		if (boss_count < 2)
+		{
+			//中ボス
+			Graphics::Instance().GetShapeRenderer()->DrawSphere(
+				{ middle_boss.position.x,-15,middle_boss.position.z },
+				50.0f,
+				{ 1, 1, 0, 1 });
+		}
+		else
+		{	//ボス
+			Graphics::Instance().GetShapeRenderer()->DrawSphere(
+				{ boss.position.x,-15,boss.position.z },
+				50.0f,
+				{ 1, 1, 0, 1 });
+		}
+		
+	
+#endif
 	}
 }
