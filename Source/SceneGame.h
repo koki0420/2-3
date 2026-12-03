@@ -70,7 +70,7 @@ private:
 	};
 	BossTarget boss;
 
-	static constexpr float enemyMaxHP = 100.0f;
+	static constexpr float enemyMaxHP = 50.0f;
 	float enemyHitRadius = 8.0f;
 	float enemyHitHeight = 10.0f;
 	bool showEnemyHitBoxes = false;
