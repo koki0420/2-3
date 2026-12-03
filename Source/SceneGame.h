@@ -80,17 +80,13 @@ private:
 	DirectX::XMFLOAT3 GetEnemyHitCenter(const Enemy& enemy)const;
 	void DefeatEnemy(size_t index);
 	
-
-	//std::vector<std::unique_ptr<Enemy>> enemies;
-	
 	int enemy_num = 0;
 	float enemy_timer = 1;
 
 
 	bool Boss_Dead = false;
 
-	//デバッグ用
-	int enemy_num_debug = 0;
+
 
 	//GUI用------------------------------------------
 	int itemNum{};

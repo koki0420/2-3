@@ -664,7 +664,7 @@ void Player::takeDamage(float damage)
 }
 
 bool Player::CheckTakeAttack(
-	DirectX::XMFLOAT3 enemyPosition, float enemyRadius)
+	DirectX::XMFLOAT3 enemyPosition, float enemyRadius,float Damage)
 {
 
 	if (IsDead || previewState || invincibleTime)return false;
@@ -680,7 +680,7 @@ bool Player::CheckTakeAttack(
 
 	if (dx * dx + dy * dy + dz * dz <= radius * radius)
 	{
-		takeDamage(10.0f);
+		takeDamage(Damage);
 		return true;
 	}
 
