@@ -9,7 +9,8 @@
 class SceneResult :public Scene
 {
 public:
-	SceneResult();
+	SceneResult(int hitCount);
+	SceneResult() {};
 	~SceneResult();
 
 public:
@@ -20,9 +21,12 @@ public:
 	void Render(float elapsedTime);
 private:
 	std::unique_ptr<Sprite> spriteTitele = nullptr;
+	std::unique_ptr<Sprite> spriteHit = nullptr;
 	std::unique_ptr<Sprite> sprite = nullptr;
 	std::unique_ptr<Sprite> result = nullptr;
 	std::unique_ptr<audio_source_voice> Click = nullptr;
+
+	float hitCount;
 
 
 };

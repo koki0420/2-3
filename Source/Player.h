@@ -82,6 +82,8 @@ public:
 
     bool GetIsMusou() { return IsMusou; };
 
+    int GetHitCount() {return result_hit; }
+
 protected:
     //ƒvƒŒƒCƒ„[
     Object player;
@@ -477,4 +479,6 @@ private:
     int hit = 0;
     int nisehit = 0;
     float hittime = 5.0f;
+
+    int result_hit = 0;
 };

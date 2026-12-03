@@ -179,7 +179,7 @@ void Player::Update(float elapsedTime, Object& stage, const Camera& camera)
 		}
 	}
 
-
+	result_hit = max(result_hit, hit);
 }
 
 void Player::Render(float elapsedTime, RenderContext rc)

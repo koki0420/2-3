@@ -7,9 +7,9 @@
 #include<SceneLoading.h>
 
 
-SceneResult::SceneResult()
+SceneResult::SceneResult(int hitCount)
 {
-
+	this->hitCount = hitCount;
 }
 
 SceneResult::~SceneResult()
@@ -22,6 +22,8 @@ void SceneResult::Initialize()
 	spriteTitele = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/ic_input_key-wide-filled_title_128.png");
 	sprite = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/ic_input_key-wide-filled_exit_128.png");
 	result = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/result.png");
+
+	spriteHit = std::make_unique<Sprite>(Graphics::Instance().GetDevice(),"Data/Sprite/hitcount.png");
 
 	Click = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[0]);
 }
@@ -90,5 +92,35 @@ void SceneResult::Render(float elapsedTime)
 		sprite->Render(dc, positionX - 900 * screenHeight / 1920, positionY - 70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
 	}
 
+	if (hitCount == 0)
+	{
+		spriteHit->Render(dc,750.0f - 46.0f,300.0f,0.0f,46.0f,62.0f,0,0.0f,46.0f,62.0f,0.0f,1.0f, 1.0f, 1.0f, 1.0f);
+	}
+	else
+	{
+		for (int count = hitCount, i = 0; count > 0; count /= 10, i++)
+		{
+			spriteHit->Render(
+				dc,
+
+				750.0f - 46.0f * i,  // dx
+				300.0f,              // dy
+				0.0f,                // dz
+
+				46.0f,               // dw
+				62.0f,               // dh
+
+				46.0f * (count % 10),// sx
+				0.0f,                // sy
+
+				46.0f,               // sw
+				62.0f,               // sh
+
+				0.0f,                // angle
+
+				1.0f, 1.0f, 1.0f, 1.0f
+			);
+		}
+	}
 }
 

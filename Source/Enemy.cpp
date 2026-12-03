@@ -171,7 +171,7 @@ void Enemy::Update(float elapsedTime)
 
 					DirectX::XMStoreFloat3(&enemy.position, new_pos);
 					knockback_length -= 0.1f;
-					if (Hit_anime)
+					if (Hit_anime&&!(enemy_anime->IsPlaying("Death")))
 					{
 						enemy_anime->PlayAnimation("Hit", false);
 						Hit_anime = false;
@@ -196,7 +196,6 @@ void Enemy::Update(float elapsedTime)
 
 				enemy.position.y += vertical_velocity * elapsedTime;
 			
-
 				if (!(enemy_anime->IsPlaying("Hit")))
 				{
 					Hit_anime = true;
@@ -327,13 +326,7 @@ void Enemy::Update(float elapsedTime)
 	{
 		enemy.position.y -= 0.05f;
 	}
-	/*else
-	{
-		if (enemy.position.y > -25)enemy.position.y -= 1.0f;
-		
-		else enemy.position.y = -25;
-		
-	}*/
+
 
 }
 
@@ -359,6 +352,7 @@ void Enemy::Render(const RenderContext& immediate_context, ModelRenderer* render
 		{
 			if (death_anime)
 			{
+				Hit_anime = false;
 				for (int i = 0;i < 3;i += 1)
 				{
 					Blood[i].position = enemy.position;
@@ -367,8 +361,11 @@ void Enemy::Render(const RenderContext& immediate_context, ModelRenderer* render
 					Blood_Get[i] = false;
 					Blood_timer[i] = 0;
 				}
-				enemy_anime->PlayAnimation("Death", false);
-				death_anime = false;
+				if(!(enemy_anime->IsPlaying("Hit")))
+				{
+					enemy_anime->PlayAnimation("Death", false);
+					death_anime = false;
+				}
 			}
 		}
 		else this->alive = true;
