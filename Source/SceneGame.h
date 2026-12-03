@@ -92,9 +92,6 @@ private:
 	//デバッグ用
 	int enemy_num_debug = 0;
 
-
-
-
 	//GUI用------------------------------------------
 	int itemNum{};
 	float playerDirectionX{};

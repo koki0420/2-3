@@ -197,7 +197,7 @@ void SceneGame::Update(float elapsedTime)
 			if (player.CheckAttackHit(i, GetEnemyHitCenter(*target.enemy),
 				enemyHitRadius))
 			{
-				target.enemy->SetKnockBack(true);
+				target.enemy->SetKnockBack(true,player.GetIsMusou());
 				target.hp -= player.GetPAtkDmg();
 				cameraController.SetBloodAttack(player.GetBlood());
 				DirectX::XMFLOAT3 epos = target.enemy->GetPos();
@@ -207,7 +207,6 @@ void SceneGame::Update(float elapsedTime)
 					DefeatEnemy(i);
 				}
 			}
-			
 
 			//“G‚©‚ç‚ÌUŒ‚
 
@@ -276,7 +275,7 @@ void SceneGame::Update(float elapsedTime)
 
 	if (boss.BOSS->Clear())
 	{
-		if(clearTimer>3)
+		if(clearTimer>2)
 		{
 			SceneManager::Instance().ChangeScene(new SceneResult);
 		}
@@ -284,7 +283,7 @@ void SceneGame::Update(float elapsedTime)
 	}
 	if (player.GetPlayerHP()<=0)
 	{
-		if(clearTimer>5)
+		if(clearTimer>3)
 		{
 			SceneManager::Instance().ChangeScene(new SceneResult);
 		}

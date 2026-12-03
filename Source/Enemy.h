@@ -39,7 +39,7 @@ public:
 
 	Animation* GetEnemyAnimation() { return enemy_anime.get(); }
 
-	void SetKnockBack(bool knock) { knockback = knock; }
+	void SetKnockBack(bool knock, bool Blood) { knockback = knock;Blood_Attack = Blood; }
 
 	bool GetKnockBack() { return knockback; }
 
@@ -79,4 +79,7 @@ private:
 	bool knockback = false;
 	float knockback_length = 2.0f;
 
+	bool Blood_Attack = false;
+	float vertical_velocity = 0.0f;
+	
 };
