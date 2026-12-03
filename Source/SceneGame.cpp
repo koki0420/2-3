@@ -387,10 +387,17 @@ void SceneGame::Render(float elapsedTime)
 	
 
 
-	rc.highlightColor = { 0.2, 0.2, 0.2, 1 };
+	// ’ÊíŽž
+	rc.highlightColor = { 0.2f, 0.2f, 0.2f, 1.0f };
+	rc.rimColor = { 0.0f, 0.0f, 0.0f, 1.0f };
+	rc.rimEnabled = 0.0f;
+
 	if (player.GetIsMusou())
 	{
-		rc.highlightColor = { 1.0f, 0, 0, 1 };
+		// –³‘oó‘Ô
+	    rc.highlightColor = { 1.0f, 0.0f, 0.0f, 1.0f };
+		rc.rimEnabled = 1.0f;
+		rc.rimColor = { 1.0f, 0.0f, 0.0f, 1.0f };
 	}
 	player.Render(elapsedTime, rc);
 
@@ -429,9 +436,11 @@ void SceneGame::Render(float elapsedTime)
 		spritemouse->Render(dc, 1190 * screenWidth, 455 * screenHeight, 0, 24 * screenWidth, 32 * screenHeight, 0, 0, 67, 105, 0, 1, 1, 1, 1);
 		sprite->Render(dc, 1220 * screenWidth, 450 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight, 0, 90, 101, 30, 0, 1, 1, 1, 1);
 		
+		
+		if(player.GetGauge() / BLOOD_GAUGE_MAX >=0.9 && !player.GetIsMusou())
 		{
-			spritekey->Render(dc, 1210 * screenWidth, 550 * screenHeight, 0, 15 * screenWidth, 30 * screenHeight, 0, 70, 30, 60, 0, 1, 1, 1, 1);
-			sprite->Render(dc, 1240 * screenWidth, 550 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight, 0, 30, 101, 30, 0, 1, 1, 1, 1);
+			spritekey->Render(dc, 710 * screenWidth, 365 * screenHeight, 0, 15 * screenWidth, 30 * screenHeight, 0, 70, 30, 60, 0, 1, 1, 1, 1);
+			sprite->Render(dc, 740 * screenWidth, 360 * screenHeight, 0, 60 * screenWidth, 40 * screenHeight, 0, 30, 101, 30, 0, 1, 1, 1, 1);
 		}
 
 		player.UIRender(elapsedTime, dc);
@@ -445,8 +454,8 @@ void SceneGame::Render(float elapsedTime)
 		}
 		if (boss.BOSS->Boss_Alive())
 		{
-			spriteHP->Render(dc, 360, 10, 0, 480, 16, 14, 48, 100, 32, 0, 0, 0, 0, 1);
-			spriteHP->Render(dc, 360, 10, 0, 480 * (boss.hp/BOSS_MAX), 16, 14, 48, 100 * (boss.hp / BOSS_MAX), 32, 0, 1, 1, 1, 1);
+			spriteHP->Render(dc, 360 * screenWidth, 10 * screenHeight, 0, 480 * screenWidth, 16 * screenHeight, 14, 48, 100, 32, 0, 0, 0, 0, 1);
+			spriteHP->Render(dc, 360 * screenWidth, 10 * screenHeight, 0, (480 * (boss.hp / BOSS_MAX)) * screenWidth, 16 * screenHeight, 14, 48, 100 * (boss.hp / BOSS_MAX), 32, 0, 1, 1, 1, 1);
 		}
 		else
 		{

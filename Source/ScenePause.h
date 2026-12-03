@@ -30,6 +30,7 @@ private:
 	std::unique_ptr<Sprite> Title;
 	std::unique_ptr<Sprite> Exit;
 	std::unique_ptr<Sprite> Alpha;
+	std::unique_ptr<Sprite> Pause;
 
 	std::unique_ptr<audio_source_voice> Click = nullptr;
 

@@ -1,11 +1,14 @@
 #include "Lambert.hlsli"
 
+Texture2D DiffuseMap : register(t0);
 Texture2D normal_map : register(t1);
-
+Texture2D RimMaskMap : register(t2);
 Texture2D shadow_map : register(t4);
+Texture2D sky_map : register(t5);
+
 SamplerState shadow_sampler_state : register(s4);
 
-Texture2D sky_map : register(t5);
+
 SamplerState sky_sampler_state : register(s5);
 
 cbuffer CbMesh : register(b1)
@@ -13,11 +16,18 @@ cbuffer CbMesh : register(b1)
     float4 materialColor;
     float4 highlightColor;
     float highlight;
-    float3 padding;
+    float rimEnabled;
+    float rimPower;
+    float rimIntensity;
+   
+    
+    float4 rimColor;
 };
 
-Texture2D DiffuseMap : register(t0);
+
 SamplerState LinearSampler : register(s0);
+
+
 
 float4 main(VS_OUT pin) : SV_TARGET
 {
@@ -120,17 +130,48 @@ float4 main(VS_OUT pin) : SV_TARGET
     }
     
    
-    if (highlight>0.5f)
+    // 通常のハイライト
+    if (highlight > 0.5f)
     {
-        color.rgb *= 1.4f;
+        float rim = pow(1.0f - saturate(dot(V, N)), 2.0f);
 
+        color.rgb = color.rgb * 1.25f
+              + highlightColor.rgb * rim;
+    }
+
+// リムライト（独立）
+    if (rimEnabled > 0.5f)
+    {
+    // 輪郭の光を計算
         float rim = 1.0f - saturate(dot(V, N));
 
-        rim = pow(rim, 2.0f);
+        rim = pow(rim, rimPower);
 
-        color.rgb += rim * highlightColor.rgb*2.0f;
+    // リムライトテクスチャ
+        float4 rimTex = RimMaskMap.Sample(
+        LinearSampler,
+        pin.texcoord
+    );
+
+    // テクスチャマスク
+        float rimMask = rimTex.r;
+
+    // 輪郭の基本光
+        float3 baseRim =
+        rimColor.rgb *
+        rim *
+        rimIntensity;
+
+    // テクスチャ模様
+        float3 textureRim =
+        rimTex.rgb *
+        rim *
+        rimMask *
+        rimIntensity;
+
+    // 合成
+        color.rgb += baseRim + textureRim;
     }
-    
 
         return saturate(color);
 }

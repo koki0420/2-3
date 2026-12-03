@@ -15,4 +15,7 @@ struct RenderContext
 
 	bool high_light = false;
 	DirectX::XMFLOAT4 highlightColor =	{1,1,1,1};
+
+	DirectX::XMFLOAT4 rimColor;
+	float rimEnabled;
 };

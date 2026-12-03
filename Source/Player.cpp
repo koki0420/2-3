@@ -61,17 +61,21 @@ void Player::Initialize()
 	playerHP = PLAYER_HP_MAX;
 
 
-	//残像用
+	timeSinceDamage = 0.0f;
+	niseHP = playerHP;
+	nisehptime = 0.0f;
 
 }
 
 void Player::Update(float elapsedTime, Object& stage, const Camera& camera)
 {
 	//死んでいたら実行しない
-	if (IsDead){animation->Update(elapsedTime);return;}
+	if (IsDead) { animation->Update(elapsedTime);return; }
 
 	// debug debug中はほかの動きができないようにreturn
-	if (previewState){animation->Update(elapsedTime);return;}
+	if (previewState) { animation->Update(elapsedTime);return; }
+
+	UpdateHPRecovery(elapsedTime);
 
 	//無敵時間
 	if (invincibleTime > 0.0f)
@@ -279,7 +283,7 @@ void Player::UIRender(float elapsedTime, ID3D11DeviceContext* dc)
 	spriteHP->Render(dc, 60*screenWidth, 50 * screenHeight, 0,( 480 * (hp / PLAYER_HP_MAX))* screenWidth, 32 * screenHeight, 8, 48, 112 * (hp / PLAYER_HP_MAX), 32, 0, 1, 1, 1, 1);
 	spriteW[GetBloodGaugeIndex()]->Render(dc, 10* screenWidth, 50 * screenHeight, 0, 56* screenWidth, 56 * screenHeight, 0, 0, 134, 134, 0, 1, 1, 1, 1);
 	spriteGauge->Render(dc, 50 * screenWidth, 82 * screenHeight, 0, 280 * screenWidth, 28 * screenHeight, 0, 48, 128 , 32, 0, 1, 1, 1, 1);
-	spriteWP->Render(dc, 50* screenWidth, 82 * screenHeight, 0,( 280 * (bloodGauge[GetBloodGaugeIndex()] / 100))* screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[GetBloodGaugeIndex()] / 100), 32, 0, 1, 1, 1, 1);
+	spriteWP->Render(dc, 50* screenWidth, 82 * screenHeight, 0,( 280 * (bloodGauge[GetBloodGaugeIndex()] / BLOOD_GAUGE_MAX))* screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[GetBloodGaugeIndex()] / BLOOD_GAUGE_MAX), 32, 0, 1, 1, 1, 1);
 
 	
 	
@@ -291,14 +295,14 @@ void Player::UIRender(float elapsedTime, ID3D11DeviceContext* dc)
 		{
 
 			spriteGauge->Render(dc, 80*screenWidth, (500 + 32 * i) * screenHeight, 0, 280 * screenWidth, 28 * screenHeight, 0, 48, 128, 32, 0, 1, 1, 1, 1);
-			spriteWP->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0,( 280 * (bloodGauge[i] / 100)) * screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[i] / 100), 32, 0, 1, 1, 1, 1);
+			spriteWP->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0,( 280 * (bloodGauge[i] / BLOOD_GAUGE_MAX)) * screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[i] / BLOOD_GAUGE_MAX), 32, 0, 1, 1, 1, 1);
 			spriteW[i]->Render(dc, 60 * screenWidth, (500 + 32 * i) * screenHeight, 0, 28 * screenWidth, 28 * screenHeight, 0, 0, 134, 134, 0, 1, 1, 1, 1);
 		}
 		else
 		{
 			
 			spriteGauge->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0, 280 * screenWidth, 28 * screenHeight, 0, 48, 128, 32, 0, 1, 1, 1, 0.5);
-			spriteWP->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0, (280 * (bloodGauge[i] / 100)) * screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[i] / 100), 32, 0, 1, 1, 1, 0.5);
+			spriteWP->Render(dc, 80 * screenWidth, (500 + 32 * i) * screenHeight, 0, (280 * (bloodGauge[i] / BLOOD_GAUGE_MAX)) * screenWidth, 28 * screenHeight, 0, 48, 128 * (bloodGauge[i] / BLOOD_GAUGE_MAX), 32, 0, 1, 1, 1, 0.5);
 			spriteW[i]->Render(dc, 60 * screenWidth, (500 + 32 * i) * screenHeight, 0, 28 * screenWidth, 28 * screenHeight, 0, 0, 134, 134, 0, 1, 1, 1, 1);
 		}
 		
@@ -347,10 +351,24 @@ bool Player::InputMove(float elapsedTime, Camera camera)
 	const float length = sqrtf(vecX * vecX + vecZ * vecZ);
 	if (length > 1.0f) { vecX /= length;vecZ /= length; }
 
+	if (length > 0.0001f)
+	{
+		walkTime += elapsedTime;
+		if (walkTime >= runStartTime) { isRunning = true; }
+	}
+	else
+	{
+		//移動入力がなくなったら解除
+		walkTime = 0.0f;
+		isRunning = false;
+	}
+
 	//無双モードなら移動速度を早くする
 	const float moveMultiplier = IsMusou ? 2.0f : 1.0f;
+	const float runMultiplier = isRunning ? runSpeedMultiplier : 1.0f;
 
-	const float speed = playerMoveSpeed * moveMultiplier * elapsedTime;
+	const float speed = 
+		playerMoveSpeed * moveMultiplier * runMultiplier * elapsedTime;
 
 	float moveX = vecX * speed;
 	float moveZ = vecZ * speed;
@@ -401,13 +419,17 @@ void Player::pAnimation(float elapsedTime,bool isMoving)
 		return;
 	}
 
-	if (!isAttacking && IsMusou) 
+	if (!isAttacking) 
 	{
-		setState(isMoving ? State::Walking : State::Drunk_Idle, true);
-	}
-	else if (!isAttacking)
-	{
-		setState(isMoving ? State::Walking : State::Idle, true);
+		if (isMoving)
+		{
+			setState(isRunning ? State::Run : State::Walking, true);
+		}
+		else
+		{
+			setState(IsMusou ? State::Drunk_Idle : State::Idle, true);
+		}
+		
 	}
 
 	const float animationSpeed = isAttacking ? attackSpeedMultiplier : 1.0f;
@@ -478,8 +500,45 @@ void Player::UpdateAttack(float elapsedTime)
 		const float timeToEnd = (attackDuration - attackTime) / attackSpeedMultiplier;
 		const bool finished = remainingTime >= timeToEnd;
 		const float step = finished ? timeToEnd : remainingTime;
+		const float previousTime = attackTime;
 		attackTime += step * attackSpeedMultiplier;
+		const AttackMotion& motion =
+			currentAttackSetting.motions[currentMotionIndex];
+		float moveDistance = 0.0f;
+		for (int i = 0; i < motion.moveCount;++i)
+		{
+			const AttackMove& move = motion.moves[i];
+			if (move.end <= move.start)continue;
+
+			//このフレームと移動区間が重なった時間を求める
+			const float begin =
+				previousTime > move.start ? previousTime : move.start;
+
+			const float end =
+				attackTime < move.end ? attackTime : move.end;
+
+			if (end <= begin)continue;
+			const float rate =
+				(end - begin) / (move.end - move.start);
+			moveDistance += move.distance * rate;
+		}
+		//プレイヤーが向いている方向へ
+		player.position.x += sinf(player.angle.y) * moveDistance;
+		player.position.z += cosf(player.angle.y) * moveDistance;
+
+		//描画用の行列にも位置を反映
+		const DirectX::XMMATRIX S = DirectX::XMMatrixScaling(
+			player.scale.x, player.scale.y, player.scale.z);
+		const DirectX::XMMATRIX R =
+			DirectX::XMMatrixRotationRollPitchYaw(
+				player.angle.x, player.angle.y, player.angle.z);
+		const DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(
+			player.position.x, player.position.y, player.position.z);
+
+		DirectX::XMStoreFloat4x4(&player.transform, S * R * T);
+
 		animation->Update(step * attackSpeedMultiplier);
+
 		remainingTime -= step;
 
 		if (!finished)break;
@@ -579,6 +638,9 @@ void Player::takeDamage(float damage)
 	niseHP = playerHP;
 	playerHP -= damage;
 	nisehptime = 1.0f;
+
+	//ダメージを受けた時リセット
+	timeSinceDamage = 0.0f;
 
 	if (playerHP <= 0.0f)
 	{
@@ -724,7 +786,7 @@ void Player::ChangeMusouMode()
 
 	//Rキーを押して血液量が十分なら無双モードへ
 	if (!(GetAsyncKeyState('R') & 0x8000))return;
-	if (bloodGauge[GetBloodGaugeIndex()] >= 90.0f)
+	if (bloodGauge[GetBloodGaugeIndex()] >= (BLOOD_GAUGE_MAX*0.9))
 	{
 		IsMusou = true;
 	}
@@ -785,17 +847,27 @@ void Player::UpdateDodge(float elapsedTime)
 {
 	if (!isDodging)return;
 
-	// 最終フレームで移動しすぎないようにする
-	const float remaining = dodgeDuration - dodgeTime;
-	const float moveTime =
-		elapsedTime < remaining ? elapsedTime : remaining;
+	const float previousTime = dodgeTime;
+	dodgeTime += elapsedTime;
+	if (dodgeTime > dodgeDuration) { dodgeTime = dodgeDuration; }
 
-	const float speed = dodgeDistance / dodgeDuration;
+	//移動時間に含まれる部分だけ使う
+	const float begin =
+		previousTime < dodgeMoveDuration
+		? previousTime : dodgeMoveDuration;
 
-	player.position.x += dodgeDirection.x * speed * moveTime;
-	player.position.z += dodgeDirection.z * speed * moveTime;
+	const float end =
+		dodgeTime < dodgeMoveDuration
+		? dodgeTime : dodgeMoveDuration;
 
-	dodgeTime += moveTime;
+	if (dodgeMoveDuration > 0.0f)
+	{
+		const float speed = dodgeDistance / dodgeMoveDuration;
+		const float moveTime = end - begin;
+
+		player.position.x += dodgeDirection.x * speed * moveTime;
+		player.position.z += dodgeDirection.z * speed * moveTime;
+	}
 
 	// 座標の変更を描画用の行列に反映する
 	const DirectX::XMMATRIX S = DirectX::XMMatrixScaling(
@@ -813,6 +885,11 @@ void Player::UpdateDodge(float elapsedTime)
 	if (dodgeTime >= dodgeDuration)
 	{
 		isDodging = false;
+
+		//回避後は歩く時間を待たずに走れる
+		isRunning = true;
+		walkTime = runStartTime;
+
 	}
 }
 
@@ -842,6 +919,39 @@ void Player::AddRandomBlood()
 	float& gauge = bloodGauge[selected];
 	gauge += static_cast<float>(amount);
 	if (gauge > BLOOD_GAUGE_MAX)gauge = BLOOD_GAUGE_MAX;
+}
+
+void Player::UpdateHPRecovery(float elapsedTime)
+{
+	if (IsDead)return;
+
+	const float previousTime = timeSinceDamage;
+	timeSinceDamage += elapsedTime;
+
+	if (timeSinceDamage <= hpRecoveryDelay)return;
+	if (playerHP >= PLAYER_HP_MAX)return;
+
+	//待ち時間を越えた分を回復に使う
+	const float begin =
+		previousTime > hpRecoveryDelay
+		? previousTime : hpRecoveryDelay;
+
+	const float recoveryTime = timeSinceDamage - begin;
+
+	const float recovery =
+		PLAYER_HP_MAX * hpRecoveryRate * recoveryTime;
+
+	playerHP += recovery;
+
+	if (playerHP > PLAYER_HP_MAX)
+	{
+		playerHP = PLAYER_HP_MAX;
+	}
+
+	//HPバーの表示合わせ
+	niseHP = playerHP;
+	nisehptime = 0.0f;
+
 }
 
 ///////////////////////////////////////////////////////
