@@ -81,9 +81,9 @@ void SceneGame::Initialize()
 	SpriteCLEAR = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/gameclear_smooth_transparent.png");//
 	spriteHP = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/gauge_bar_blue-gold_01_ff4444_128.png");//
 	spriteCOUNT = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/hitcount.png");
-	spritekey = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/����PNG (1).png");
-	sprite = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/����PNG.png");
-	spritemouse = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/����PNG (2) .png");
+	spritekey = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/button.png");
+	sprite = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/Click.png");
+	spritemouse = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/motion.png");
 
 	EnemyManager::Instance().Target(player.GetPosition());
 
