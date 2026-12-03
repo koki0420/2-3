@@ -120,6 +120,8 @@ void Player::Update(float elapsedTime, Object& stage, const Camera& camera)
 	if (isAttacking)UpdateAttack(elapsedTime);
 	else pAnimation(elapsedTime, isMoving);
 
+	//à⁄ìÆêßå¿
+	LimitedStagePosition();
 
 	if (weapon_num < 2)
 	{
@@ -366,7 +368,7 @@ bool Player::InputMove(float elapsedTime, Camera camera)
 	}
 
 	//ñ≥ëoÉÇÅ[ÉhÇ»ÇÁà⁄ìÆë¨ìxÇëÅÇ≠Ç∑ÇÈ
-	const float moveMultiplier = IsMusou ? 2.0f : 1.0f;
+	const float moveMultiplier = IsMusou ? musouSpeedMultiplier : 1.0f;
 	const float runMultiplier = isRunning ? runSpeedMultiplier : 1.0f;
 
 	const float speed = 
@@ -668,7 +670,7 @@ void Player::takeDamage(float damage)
 }
 
 bool Player::CheckTakeAttack(
-	DirectX::XMFLOAT3 enemyPosition, float enemyRadius)
+	DirectX::XMFLOAT3 enemyPosition, float enemyRadius,float Damage)
 {
 
 	if (IsDead || previewState || invincibleTime)return false;
@@ -684,7 +686,7 @@ bool Player::CheckTakeAttack(
 
 	if (dx * dx + dy * dy + dz * dz <= radius * radius)
 	{
-		takeDamage(10.0f);
+		takeDamage(Damage);
 		return true;
 	}
 
@@ -999,6 +1001,37 @@ void Player::UpdateHPRecovery(float elapsedTime)
 
 }
 
+void Player::LimitedStagePosition()
+{
+	const DirectX::XMFLOAT3 previousPosition = player.position;
+
+	const float minX = stageMinX + playerRadius;
+	const float maxX = stageMaxX - playerRadius;
+	const float minZ = stageMinZ + playerRadius;
+	const float maxZ = stageMaxZ - playerRadius;
+
+	if (player.position.x < minX)player.position.x = minX;
+	if (player.position.x > maxX)player.position.x = maxX;
+	if (player.position.z < minZ)player.position.z = minZ;
+	if (player.position.z > maxZ)player.position.z = maxZ;
+
+	attackPosition.x += player.position.x - previousPosition.x;
+	attackPosition.z += player.position.z - previousPosition.z;
+
+	//ï`âÊîΩâf
+	const DirectX::XMMATRIX S = DirectX::XMMatrixScaling(player.scale.x,
+		player.scale.y, player.scale.z);
+
+	const DirectX::XMMATRIX R = DirectX::XMMatrixRotationRollPitchYaw(player.angle.x,
+		player.angle.y, player.angle.z);
+
+	const DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(player.position.x,
+		player.position.y, player.position.z);
+
+	DirectX::XMStoreFloat4x4(&player.transform, S * R * T);
+
+}
+
 ///////////////////////////////////////////////////////
 void Player::DrawGUI()
 {
@@ -1031,7 +1064,7 @@ void Player::DrawGUI()
 	ImGui::SameLine();
 	if (ImGui::Button("Fill blood"))
 	{
-		AddBlood(100.0f);
+		AddBlood(200.0f);
 	}
 
 	ImGui::SameLine();
