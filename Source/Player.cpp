@@ -29,6 +29,8 @@ Player::Player()
 	Drunk_Aura = EffectManager::Instance().CreateEffect("Data/Effect/Drunk_aura.efkefc");
 	Drunk_Finish = EffectManager::Instance().CreateEffect("Data/Effect/Drunk_Finish.efkefc");
 	Drunk_Sysch = EffectManager::Instance().CreateEffect("Data/Effect/Drunk_Sysch.efkefc");
+	Player_Hit = EffectManager::Instance().CreateEffect("Data/Effect/Damege.efkefc");
+	Player_heal = EffectManager::Instance().CreateEffect("Data/Effect/Heal.efkefc");
 
 	IsSwrod = true;
 	IsFight = true;
@@ -176,7 +178,7 @@ void Player::Update(float elapsedTime, Object& stage, const Camera& camera)
 			auraHandle = -1;
 		}
 	}
-
+	
 
 }
 
@@ -255,7 +257,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	}
 
 	//酩酊パンチ
-	if (animation->GetCurrentFrame() >= 45 && !IsFight && Blad && IsMusou)
+	if (animation->GetCurrentFrame() >= 0 && !IsFight && Blad && IsMusou)
 	{
 		EffectManager::Instance().PlayEffect(Drunk_Fight, { player.position.x,player.position.y+20.0f,player.position.z }, player.angle, 8.0f);
 		IsFight = true;
@@ -642,6 +644,10 @@ void Player::takeDamage(float damage)
 	//ダメージを受けた時リセット
 	timeSinceDamage = 0.0f;
 
+	EffectManager::Instance().PlayEffect
+	(Player_Hit, { player.position.x,player.position.y + 5.0f,player.position.z }, player.angle, 10.0f);
+		
+
 	if (playerHP <= 0.0f)
 	{
 		playerHP = 0.0f;
@@ -942,6 +948,45 @@ void Player::UpdateHPRecovery(float elapsedTime)
 		PLAYER_HP_MAX * hpRecoveryRate * recoveryTime;
 
 	playerHP += recovery;
+
+	
+
+	if (!healPlaying &&timeSinceDamage > hpRecoveryDelay + 1.0f)
+	{
+		if (!healPlaying)
+		{
+			healHandle = EffectManager::Instance().PlayEffect(
+				Player_heal,
+				{ player.position.x, player.position.y + 1.5f, player.position.z },
+				player.angle,
+				7.0f
+			);
+
+			healPlaying = true;
+		}
+	}
+
+	if (healHandle >= 0)
+	{
+		EffectManager::Instance().SetEffectPosition(
+			healHandle,
+			{ player.position.x, player.position.y + 1.5f, player.position.z }
+		);
+	}
+
+
+
+	if (playerHP >= PLAYER_HP_MAX)
+	{
+		if (healHandle >= 0)
+		{
+			EffectManager::Instance().StopEffect(healHandle);
+			healHandle = -1;
+		}
+
+		healPlaying = false;
+	}
+
 
 	if (playerHP > PLAYER_HP_MAX)
 	{

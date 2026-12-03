@@ -99,6 +99,8 @@ void SceneGame::Initialize()
 	hasPreviousViewProjection = false;
 
 	ScenePause::Instance().SetPaues(false);
+
+	Damage = false;
 }	
 
 void SceneGame::Finalize()
@@ -163,9 +165,10 @@ void SceneGame::Update(float elapsedTime)
 		}
 	}
 
+	EffectPlayer = player.GetPosition();
 	//ìGÇÃèàóù
 	{
-		DirectX::XMFLOAT3 EffectPlayer = player.GetPosition();
+		
 		
 		enemy_num = 0;
 		for (size_t i = 0;i < enemies.size();++i)
@@ -212,6 +215,9 @@ void SceneGame::Update(float elapsedTime)
 				target.enemy->GetEnemyAnimation()->GetCurrentFrame() <= 48)
 			{
 				player.CheckTakeAttack(target.enemy->GetPos(), 20.0f);
+
+				Damage = true;
+				
 			}
 
 			if (EnemyManager::Instance().Enemy_Alive(i))
@@ -296,6 +302,8 @@ void SceneGame::Update(float elapsedTime)
 			if (ScenePause::Instance().GetPause())pause_time = 0;
 		}
 	}
+
+	
 }
 
 void SceneGame::Render(float elapsedTime)
@@ -485,6 +493,9 @@ void SceneGame::Render(float elapsedTime)
 			}
 		}
 	}
+
+	
+
 
 	DirectX::XMStoreFloat4x4(
 		&previousViewProjection,
