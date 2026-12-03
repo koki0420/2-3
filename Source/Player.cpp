@@ -1055,6 +1055,10 @@ void Player::DrawGUI()
 	{
 		takeDamage(10.0f);
 	}
+	if (ImGui::Button("Take damage 50"))
+	{
+		takeDamage(50.0f);
+	}
 	if (ImGui::CollapsingHeader("Player transform",
 		ImGuiTreeNodeFlags_DefaultOpen))
 	{
