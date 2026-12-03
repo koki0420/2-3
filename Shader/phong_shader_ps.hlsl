@@ -22,6 +22,8 @@ cbuffer CbMesh : register(b1)
    
     
     float4 rimColor;
+    float2 rimScroll;
+    float2 padding;
 };
 
 
@@ -148,13 +150,12 @@ float4 main(VS_OUT pin) : SV_TARGET
         rim = pow(rim, rimPower);
 
     // リムライトテクスチャ
-        float4 rimTex = RimMaskMap.Sample(
-        LinearSampler,
-        pin.texcoord
-    );
+        float2 uv = pin.texcoord - rimScroll;
+        uv.y = frac(uv);
+        float4 rimTex =RimMaskMap.Sample(LinearSampler,uv);
 
     // テクスチャマスク
-        float rimMask = rimTex.r;
+        float rimMask = rimTex.a;
 
     // 輪郭の基本光
         float3 baseRim =
@@ -164,10 +165,8 @@ float4 main(VS_OUT pin) : SV_TARGET
 
     // テクスチャ模様
         float3 textureRim =
-        rimTex.rgb *
-        rim *
-        rimMask *
-        rimIntensity;
+        rimColor.rgb *
+        rim *rimMask *rimIntensity;
 
     // 合成
         color.rgb += baseRim + textureRim;

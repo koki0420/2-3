@@ -31,6 +31,9 @@ private:
 		float rimIntensity;
 
 		DirectX::XMFLOAT4 rimColor;
+
+		DirectX::XMFLOAT2 rimScroll;
+		DirectX::XMFLOAT2 padding;
 	};
 
 	Microsoft::WRL::ComPtr<ID3D11VertexShader>		vertexShader;

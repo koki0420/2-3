@@ -36,10 +36,13 @@ Boss::Boss(DirectX::XMFLOAT3 pos)
 	midle_effect = EffectManager::Instance().CreateEffect("Data/Effect/midle_enemy_smash.efkefc");
 	boss_jump_effect = EffectManager::Instance().CreateEffect("Data/Effect/enemy_lastboss_sowrd.efkefc");
 	boss_slash_effect = EffectManager::Instance().CreateEffect("Data/Effect/enemy_lastboss_slash.efkefc");
+	boss_attack_effect = EffectManager::Instance().CreateEffect("Data/Effect/Boss_circle.efkefc");
 
 	jump_effect_play = true;
 	boss_jump = true;
 	boss_slash = true;
+
+	landingEffectPlayed = false;
 }
 
 Boss::~Boss()
@@ -146,14 +149,15 @@ void Boss::Update(float elapsedTime)
 			}
 
 			if (middle_boss_anime->IsPlaying("Jump") &&
-				middle_boss_anime->GetCurrentFrame() >= 52.0f&& middle_boss_anime->GetCurrentFrame() <= 52.7f)
+				middle_boss_anime->GetCurrentFrame() >= 52.0f&& middle_boss_anime->GetCurrentFrame() <= 52.6f)
 			{
 				middle_boss_Jump = false;
 				middle_boss.position.y = 50.0f;
+			
 			}
 			if (!(middle_boss_Jump))
 			{
-				if (middle_boss_timer <= 3.0f)
+				if (middle_boss_timer <= 2.0f)
 				{
 					middle_boss.position.x = Target.x;
 					middle_boss.position.z = Target.z;
@@ -350,14 +354,14 @@ void Boss::Render(const RenderContext& immediate_context, ModelRenderer* rendere
 			//中ボス
 			Graphics::Instance().GetShapeRenderer()->DrawSphere(
 				{ middle_boss.position.x,-15,middle_boss.position.z },
-				50.0f,
+				70.0f,
 				{ 1, 1, 0, 1 });
 		}
 		else
 		{	//ボス
 			Graphics::Instance().GetShapeRenderer()->DrawSphere(
 				{ boss.position.x,-15,boss.position.z },
-				50.0f,
+				100.0f,
 				{ 1, 1, 0, 1 });
 		}
 		
