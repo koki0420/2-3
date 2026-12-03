@@ -52,7 +52,7 @@ public:
 
     //UŒ‚‚ğó‚¯‚Ä‚¢‚é‚©
     bool CheckTakeAttack(DirectX::XMFLOAT3 enemyPosition,
-        float enemyRadius);
+        float enemyRadius,float Damage);
 
     //•ŠíØ‚è‘Ö‚¦
     void WeaponChange();

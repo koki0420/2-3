@@ -23,4 +23,6 @@ private:
 	std::unique_ptr<Sprite> sprite = nullptr;
 	std::unique_ptr<Sprite> result = nullptr;
 	std::unique_ptr<audio_source_voice> Click = nullptr;
+
+
 };

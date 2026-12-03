@@ -19,7 +19,7 @@
 #include "AudioResource.h"
 #include <ScenePause.h>
 
-#define BOSS_MAX 1000
+#define BOSS_MAX 5000
 
 
 SceneGame::SceneGame()
@@ -211,7 +211,7 @@ void SceneGame::Update(float elapsedTime)
 				&& target.enemy->GetEnemyAnimation()->GetCurrentFrame() >= 24 &&
 				target.enemy->GetEnemyAnimation()->GetCurrentFrame() <= 48)
 			{
-				player.CheckTakeAttack(target.enemy->GetPos(), 20.0f);
+				player.CheckTakeAttack(target.enemy->GetPos(), 20.0f,10.0f);
 			}
 
 			if (EnemyManager::Instance().Enemy_Alive(i))
@@ -247,7 +247,7 @@ void SceneGame::Update(float elapsedTime)
 				&& boss.BOSS->GetMiddleAnimation()->GetCurrentFrame() >= 70 &&
 				boss.BOSS->GetMiddleAnimation()->GetCurrentFrame() <= 90)
 			{
-				player.CheckTakeAttack(boss.BOSS->GetPos(), 70.0f);
+				player.CheckTakeAttack(boss.BOSS->GetPos(), 70.0f,20.0f);
 			}
 
 			//“G‚©‚ç‚ÌUŒ‚
@@ -255,7 +255,7 @@ void SceneGame::Update(float elapsedTime)
 				&& boss.BOSS->GetBossAnimation()->GetCurrentFrame() >= 36 &&
 				boss.BOSS->GetBossAnimation()->GetCurrentFrame() <= 45)
 			{
-				player.CheckTakeAttack(boss.BOSS->GetPos(), 100.0f);
+				player.CheckTakeAttack(boss.BOSS->GetPos(), 100.0f,30.0f);
 			}
 
 			//“G‚©‚ç‚ÌUŒ‚
@@ -263,7 +263,7 @@ void SceneGame::Update(float elapsedTime)
 				&& boss.BOSS->GetBossAnimation()->GetCurrentFrame() >= 48 &&
 				boss.BOSS->GetBossAnimation()->GetCurrentFrame() <= 70)
 			{
-				player.CheckTakeAttack(boss.BOSS->GetPos(), 100.0f);
+				player.CheckTakeAttack(boss.BOSS->GetPos(), 100.0f,30.0f);
 			}
 
 		}
