@@ -65,6 +65,11 @@ Sprite::Sprite(ID3D11Device* device, const char* filename)
 	{
 		// テクスチャファイル読み込み
 		D3D11_TEXTURE2D_DESC desc;
+
+		OutputDebugStringA("Loading texture: ");
+		OutputDebugStringA(filename);
+		OutputDebugStringA("\n");
+
 		hr = GpuResourceUtils::LoadTexture(device, filename, shaderResourceView.GetAddressOf(), &desc);
 		_ASSERT_EXPR(SUCCEEDED(hr), HRTrace(hr));
 
