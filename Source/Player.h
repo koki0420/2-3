@@ -68,8 +68,6 @@ public:
    
     float GetGauge() { return bloodGauge[GetBloodGaugeIndex()]; }
 
-
-
     // プレイヤーカラー描画
     void RenderColorPass(RenderContext& rc);
 
@@ -99,10 +97,6 @@ protected:
     bool IsDead = false;
     float invincibleTime = 0.5f;
 
-    //
-    float enemyHP = 100.0f;
-    //
-
     DirectX::XMFLOAT3 attackPosition = { 0,0,0 };//攻撃判定の中心
     float attackRadius = PLAYER_ATTACK_RADIUS;//球の半径
     float attackDistance = PLAYER_ATTACK_DISTANCE;//プレイヤーから前方への距離
@@ -110,7 +104,6 @@ protected:
     float attackTime = 0;//攻撃を始めてからの経過時間
     float attackDuration = 2.4f;//攻撃が終わるまでの時間
     bool isAttacking = false;
-
 
     //攻撃しているか
     bool IsAttackActive()const;
@@ -155,13 +148,20 @@ protected:
     float dodgeDistance = 45.0f;       // 回避する距離
     float dodgeInvincibleTime = 0.25f;
 
+    //走り
     bool isRunning = false;
     float walkTime = 0.0f;
     float runStartTime = 1.0f;//    難病歩いたら走りへ変わるか
-    float runSpeedMultiplier = 1.5f;//走ると時の速度倍率
+    float runSpeedMultiplier = 2.0f;//走ると時の速度倍率
 
     // 回避開始時の方向を保存する
     DirectX::XMFLOAT3 dodgeDirection = { 0, 0, 1 };
+
+    void LimitedStagePosition();
+    float stageMinX = -250.0f;
+    float stageMaxX = 250.0f;
+    float stageMinZ = -250.0f;
+    float stageMaxZ = 250.0f;
 
 private:
     //アニメーションstate
@@ -202,7 +202,7 @@ private:
     //血液攻撃コスト
     float bloodCosts[3] = { 10.0f,15.0f,5.0f };
     //無双モードでの血液消費量
-    float bloodGaugeConsumption[3] = { 5.0f,6.6f,4.0f };// { 10.0f,12.0f,2.5f };
+    float bloodGaugeConsumption[3] = { 7.5f,9.9f,6.0f };// { 10.0f,12.0f,2.5f };
 
     //攻撃判定一つの設定
     struct HitSetting
@@ -258,17 +258,17 @@ private:
                         State::Sword_Attack1,2.2f,1.0f,9,
                         {
                          /*start,end,radius,distance,damage,sideOffset*/
-                            {0.35f, 0.45f, 10.0f, 8.0f, 20.0f,15.0f},
-                            {0.45f, 0.55f, 12.0f, 10.0f, 20.0f},
-                            {0.55f, 0.65f, 10.0f, 8.0f, 20.0f,-15.0f},
+                            {0.35f, 0.45f, 10.0f, 8.0f, 15.0f,15.0f},
+                            {0.45f, 0.55f, 12.0f, 10.0f, 15.0f},
+                            {0.55f, 0.65f, 10.0f, 8.0f, 15.0f,-15.0f},
 
-                            {0.95f, 1.05f, 10.0f, 8.0f, 20.0f,-15.0f},
-                            {1.05f, 1.15f, 12.0f, 10.0f, 20.0f},
-                            {1.15f, 1.25f, 10.0f, 8.0f, 20.0f,15.0f},
+                            {0.95f, 1.05f, 10.0f, 8.0f, 15.0f,-15.0f},
+                            {1.05f, 1.15f, 12.0f, 10.0f, 15.0f},
+                            {1.15f, 1.25f, 10.0f, 8.0f, 15.0f,15.0f},
 
-                            {1.55f, 1.65f, 10.0f, 8.0f, 20.0f,15.0f},
-                            {1.65f, 1.75f, 12.0f, 10.0f, 20.0f},
-                            {1.75f, 1.85f, 10.0f, 8.0f, 20.0f,-15.0f}
+                            {1.55f, 1.65f, 10.0f, 8.0f, 15.0f,15.0f},
+                            {1.65f, 1.75f, 12.0f, 10.0f, 15.0f},
+                            {1.75f, 1.85f, 10.0f, 8.0f, 15.0f,-15.0f}
                         },
                          3,//移動の回数
                         {
@@ -286,17 +286,17 @@ private:
                     {
                         State::Sword_Attack1, 2.2f, 1.3f, 9,
                         {
-                            {0.35f, 0.45f, 18.0f, 8.0f, 35.0f,20.0f},
-                            {0.45f, 0.55f, 20.0f, 10.0f, 35.0f},
-                            {0.55f, 0.65f, 18.0f, 8.0f, 35.0f,-20.0f},
+                            {0.35f, 0.45f, 18.0f, 8.0f, 25.0f,20.0f},
+                            {0.45f, 0.55f, 20.0f, 10.0f, 25.0f},
+                            {0.55f, 0.65f, 18.0f, 8.0f, 25.0f,-20.0f},
 
-                            {0.95f, 1.05f, 18.0f, 8.0f, 35.0f,-20.0f},
-                            {1.05f, 1.15f, 20.0f, 10.0f, 35.0f},
-                            {1.15f, 1.25f, 18.0f, 8.0f, 35.0f,20.0f},
+                            {0.95f, 1.05f, 18.0f, 8.0f, 25.0f,-20.0f},
+                            {1.05f, 1.15f, 20.0f, 10.0f, 25.0f},
+                            {1.15f, 1.25f, 18.0f, 8.0f, 25.0f,20.0f},
 
-                            {1.55f, 1.65f, 18.0f, 8.0f, 35.0f,20.0f},
-                            {1.65f, 1.75f, 20.0f, 10.0f, 35.0f},
-                            {1.75f, 1.85f, 18.0f, 8.0f, 35.0f,-20.0f}
+                            {1.55f, 1.65f, 18.0f, 8.0f, 25.0f,20.0f},
+                            {1.65f, 1.75f, 20.0f, 10.0f, 25.0f},
+                            {1.75f, 1.85f, 18.0f, 8.0f, 25.0f,-20.0f}
                         },
                         3,//移動の回数
                         {
@@ -314,9 +314,9 @@ private:
                     {
                         State::Drunk_Sword, 3.1f, 1.0f, 3,
                         {
-                            {0.3f, 0.8f, 35.0f, 15.0f, 45.0f},
-                            {1.0f, 1.5f, 40.0f, 15.0f, 50.0f},
-                            {1.8f, 2.5f, 50.0f, 15.0f, 50.0f}
+                            {0.3f, 0.8f, 30.0f, 15.0f, 45.0f},
+                            {1.0f, 1.5f, 35.0f, 15.0f, 50.0f},
+                            {1.8f, 2.5f, 60.0f, 15.0f, 90.0f}
                         }
                     }
                 }
@@ -383,27 +383,21 @@ private:
                     {
                         State::Fight_Punch2, 0.8f, 1.5f, 2,
                         {
-                            {0.35f, 0.4f, 15.0f, 5.0f, 30.0f},
-                            {0.4f, 0.7f, 15.0f, 20.0f, 35.0f}
+                            {0.35f, 0.4f, 15.0f, 5.0f, 35.0f},
+                            {0.4f, 0.7f, 15.0f, 20.0f, 50.0f}
                         }
                     }
                 }
             },
             //無双
-            {2,
+            {1,
                 {
-                    {
-                        State::Fight_Punch,0.85f,1.0f,1,
-                        {
-                            {0.35f,0.5f,15.0f,10.0f,40.0f}
-                        }
-                    },
                     {
                         State::Fight_kick,1.2f,1.0f,3,
                         {
-                            {0.125f,0.25f,20.0f,5.0f,20.0f},
-                            {0.2f,0.35f,20.0f,15.0f,20.0f},
-                            {0.3f,0.45f,30.0f,25.0f,80.0f}
+                            {0.125f,0.25f,20.0f,5.0f,30.0f},
+                            {0.2f,0.35f,20.0f,15.0f,30.0f},
+                            {0.3f,0.45f,30.0f,20.0f,80.0f}
                         },
                         1,
                         {0.13f,0.3f,20.0f}
@@ -421,6 +415,7 @@ private:
     float attackModeSpeedMultiplier = 1.0f;
     //無双モード
     bool IsMusou = false;
+    float musouSpeedMultiplier = 1.5f;
     //攻撃の再生倍率
     float attackSpeedMultiplier = 1.0f;
     
@@ -432,8 +427,8 @@ private:
 
     void UpdateHPRecovery(float elapsedTime);
     float timeSinceDamage = 0.0f;//最後の被ダメージからの待機時間
-    float hpRecoveryDelay = 5.0f;//回復開始までの待ち時間
-    float hpRecoveryRate = 0.02f;//毎秒、最大HPの何割を回復するか
+    float hpRecoveryDelay = 10.0f;//回復開始までの待ち時間
+    float hpRecoveryRate = 0.01f;//毎秒、最大HPの何割を回復するか
 
 
     //UI

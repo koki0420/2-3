@@ -118,6 +118,8 @@ void Player::Update(float elapsedTime, Object& stage, const Camera& camera)
 	if (isAttacking)UpdateAttack(elapsedTime);
 	else pAnimation(elapsedTime, isMoving);
 
+	//移動制限
+	LimitedStagePosition();
 
 	if (weapon_num < 2)
 	{
@@ -364,7 +366,7 @@ bool Player::InputMove(float elapsedTime, Camera camera)
 	}
 
 	//無双モードなら移動速度を早くする
-	const float moveMultiplier = IsMusou ? 2.0f : 1.0f;
+	const float moveMultiplier = IsMusou ? musouSpeedMultiplier : 1.0f;
 	const float runMultiplier = isRunning ? runSpeedMultiplier : 1.0f;
 
 	const float speed = 
@@ -951,6 +953,37 @@ void Player::UpdateHPRecovery(float elapsedTime)
 	//HPバーの表示合わせ
 	niseHP = playerHP;
 	nisehptime = 0.0f;
+
+}
+
+void Player::LimitedStagePosition()
+{
+	const DirectX::XMFLOAT3 previousPosition = player.position;
+
+	const float minX = stageMinX + playerRadius;
+	const float maxX = stageMaxX - playerRadius;
+	const float minZ = stageMinZ + playerRadius;
+	const float maxZ = stageMaxZ - playerRadius;
+
+	if (player.position.x < minX)player.position.x = minX;
+	if (player.position.x > maxX)player.position.x = maxX;
+	if (player.position.z < minZ)player.position.z = minZ;
+	if (player.position.z > maxZ)player.position.z = maxZ;
+
+	attackPosition.x += player.position.x - previousPosition.x;
+	attackPosition.z += player.position.z - previousPosition.z;
+
+	//描画反映
+	const DirectX::XMMATRIX S = DirectX::XMMatrixScaling(player.scale.x,
+		player.scale.y, player.scale.z);
+
+	const DirectX::XMMATRIX R = DirectX::XMMatrixRotationRollPitchYaw(player.angle.x,
+		player.angle.y, player.angle.z);
+
+	const DirectX::XMMATRIX T = DirectX::XMMatrixTranslation(player.position.x,
+		player.position.y, player.position.z);
+
+	DirectX::XMStoreFloat4x4(&player.transform, S * R * T);
 
 }
 
