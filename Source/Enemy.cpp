@@ -36,6 +36,9 @@ Enemy::Enemy(DirectX::XMFLOAT3 pos)
 		
 
 	Target = { 0.0f,0.0f,0.0f };
+
+	Blood_Attack = false;
+	vertical_velocity = 0;
 }
 
 Enemy::~Enemy()
@@ -155,11 +158,11 @@ void Enemy::Update(float elapsedTime)
 
 				diff = DirectX::XMVector3Normalize(diff);
 
-
 				DirectX::XMVECTOR new_pos = DirectX::XMVectorAdd
 				(DirectX::XMLoadFloat3(&enemy.position),
 					DirectX::XMVectorScale(diff, 0.1f));
 				DirectX::XMStoreFloat3(&enemy.position, new_pos);
+
 				if (knockback)
 				{
 					DirectX::XMVECTOR new_pos = DirectX::XMVectorAdd
@@ -177,8 +180,23 @@ void Enemy::Update(float elapsedTime)
 				}
 				else
 				{
-					knockback_length = 1.0f;
+					if (Blood_Attack)
+					{
+						knockback_length = 2.0f;
+					}
+					else knockback_length = 1.5f;
 				}
+				
+				if (Blood_Attack)
+				{
+					vertical_velocity = 35.0f;
+					Blood_Attack = false;
+				}				
+				vertical_velocity -= 9.8f*10 * elapsedTime;
+
+				enemy.position.y += vertical_velocity * elapsedTime;
+			
+
 				if (!(enemy_anime->IsPlaying("Hit")))
 				{
 					Hit_anime = true;
@@ -243,6 +261,12 @@ void Enemy::Update(float elapsedTime)
 				}
 			}
 
+			if (enemy.position.y <= -25.0f)
+			{
+				enemy.position.y = -25.0f;
+				vertical_velocity = 0.0f;
+			}
+			
 
 			enemy.UpdateTransform();
 			enemy_anime->Update(elapsedTime);
@@ -303,10 +327,13 @@ void Enemy::Update(float elapsedTime)
 	{
 		enemy.position.y -= 0.05f;
 	}
-	else
+	/*else
 	{
-		enemy.position.y = -25;
-	}
+		if (enemy.position.y > -25)enemy.position.y -= 1.0f;
+		
+		else enemy.position.y = -25;
+		
+	}*/
 
 }
 

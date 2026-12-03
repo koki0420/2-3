@@ -61,17 +61,21 @@ void Player::Initialize()
 	playerHP = PLAYER_HP_MAX;
 
 
-	//残像用
+	timeSinceDamage = 0.0f;
+	niseHP = playerHP;
+	nisehptime = 0.0f;
 
 }
 
 void Player::Update(float elapsedTime, Object& stage, const Camera& camera)
 {
 	//死んでいたら実行しない
-	if (IsDead){animation->Update(elapsedTime);return;}
+	if (IsDead) { animation->Update(elapsedTime);return; }
 
 	// debug debug中はほかの動きができないようにreturn
-	if (previewState){animation->Update(elapsedTime);return;}
+	if (previewState) { animation->Update(elapsedTime);return; }
+
+	UpdateHPRecovery(elapsedTime);
 
 	//無敵時間
 	if (invincibleTime > 0.0f)
@@ -635,6 +639,9 @@ void Player::takeDamage(float damage)
 	playerHP -= damage;
 	nisehptime = 1.0f;
 
+	//ダメージを受けた時リセット
+	timeSinceDamage = 0.0f;
+
 	if (playerHP <= 0.0f)
 	{
 		playerHP = 0.0f;
@@ -912,6 +919,39 @@ void Player::AddRandomBlood()
 	float& gauge = bloodGauge[selected];
 	gauge += static_cast<float>(amount);
 	if (gauge > BLOOD_GAUGE_MAX)gauge = BLOOD_GAUGE_MAX;
+}
+
+void Player::UpdateHPRecovery(float elapsedTime)
+{
+	if (IsDead)return;
+
+	const float previousTime = timeSinceDamage;
+	timeSinceDamage += elapsedTime;
+
+	if (timeSinceDamage <= hpRecoveryDelay)return;
+	if (playerHP >= PLAYER_HP_MAX)return;
+
+	//待ち時間を越えた分を回復に使う
+	const float begin =
+		previousTime > hpRecoveryDelay
+		? previousTime : hpRecoveryDelay;
+
+	const float recoveryTime = timeSinceDamage - begin;
+
+	const float recovery =
+		PLAYER_HP_MAX * hpRecoveryRate * recoveryTime;
+
+	playerHP += recovery;
+
+	if (playerHP > PLAYER_HP_MAX)
+	{
+		playerHP = PLAYER_HP_MAX;
+	}
+
+	//HPバーの表示合わせ
+	niseHP = playerHP;
+	nisehptime = 0.0f;
+
 }
 
 ///////////////////////////////////////////////////////

@@ -135,7 +135,7 @@ void SceneGame::Update(float elapsedTime)
 	player.Update(elapsedTime, stage, camera);
 
 	//É{ÉX
-	if(enemy_num<=0)
+	if(boss.BOSS->Boss_Alive())
 	{
 		boss.BOSS->TargetPos(player.GetPosition());
 		boss.BOSS->Update(elapsedTime);
@@ -148,7 +148,7 @@ void SceneGame::Update(float elapsedTime)
 		
 		if (!(boss.BOSS->Boss_Alive()))
 		{
-			Respawn();
+			
 			boss.BOSS->Boss_Chage();
 			boss.hp = BOSS_MAX;
 			Boss_Dead = false;
@@ -156,12 +156,9 @@ void SceneGame::Update(float elapsedTime)
 	}
 	else
 	{
-		if (enemy_num > 0)
+		if (enemy_num <= 0)
 		{
-			boss.BOSS->Boss_Set(false);
-		}
-		else 
-		{
+			Respawn();
 			boss.BOSS->Boss_Set(true);	
 		}
 	}
@@ -197,7 +194,7 @@ void SceneGame::Update(float elapsedTime)
 			if (player.CheckAttackHit(i, GetEnemyHitCenter(*target.enemy),
 				enemyHitRadius))
 			{
-				target.enemy->SetKnockBack(true);
+				target.enemy->SetKnockBack(true,player.GetIsMusou());
 				target.hp -= player.GetPAtkDmg();
 				cameraController.SetBloodAttack(player.GetBlood());
 				DirectX::XMFLOAT3 epos = target.enemy->GetPos();
@@ -207,7 +204,6 @@ void SceneGame::Update(float elapsedTime)
 					DefeatEnemy(i);
 				}
 			}
-			
 
 			//ìGÇ©ÇÁÇÃçUåÇ
 
@@ -276,7 +272,7 @@ void SceneGame::Update(float elapsedTime)
 
 	if (boss.BOSS->Clear())
 	{
-		if(clearTimer>3)
+		if(clearTimer>2)
 		{
 			SceneManager::Instance().ChangeScene(new SceneResult);
 		}
@@ -284,7 +280,7 @@ void SceneGame::Update(float elapsedTime)
 	}
 	if (player.GetPlayerHP()<=0)
 	{
-		if(clearTimer>5)
+		if(clearTimer>3)
 		{
 			SceneManager::Instance().ChangeScene(new SceneResult);
 		}
@@ -632,5 +628,6 @@ void SceneGame::Respawn()
 	{
 		enemy_num += 1;
 	}
+
 }
 
