@@ -354,14 +354,14 @@ void Boss::Render(const RenderContext& immediate_context, ModelRenderer* rendere
 			//中ボス
 			Graphics::Instance().GetShapeRenderer()->DrawSphere(
 				{ middle_boss.position.x,-15,middle_boss.position.z },
-				50.0f,
+				70.0f,
 				{ 1, 1, 0, 1 });
 		}
 		else
 		{	//ボス
 			Graphics::Instance().GetShapeRenderer()->DrawSphere(
 				{ boss.position.x,-15,boss.position.z },
-				50.0f,
+				100.0f,
 				{ 1, 1, 0, 1 });
 		}
 		
