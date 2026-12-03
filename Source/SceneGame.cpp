@@ -109,8 +109,6 @@ void SceneGame::Finalize()
 
 void SceneGame::Update(float elapsedTime)
 {
-
-	
 	enemy_timer += elapsedTime;
 	//“G
 	{
