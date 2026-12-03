@@ -393,15 +393,43 @@ void SceneGame::Render(float elapsedTime)
 	rc.rimColor = { 0.0f, 0.0f, 0.0f, 1.0f };
 	rc.rimEnabled = 0.0f;
 
+	static float rimTimer = 0.0f;
+
+	rimTimer += elapsedTime;
+
+	//çÇçÂó‘Ô
 	if (player.GetIsMusou())
 	{
-		// –³‘oó‘Ô
-	    rc.highlightColor = { 1.0f, 0.0f, 0.0f, 1.0f };
 		rc.rimEnabled = 1.0f;
-		rc.rimColor = { 1.0f, 0.0f, 0.0f, 1.0f };
+
+		rc.rimColor =
+		{
+			1.0f,
+			0.0f,
+			0.0f,
+			1.0f
+		};
+
+		rc.rimScroll =
+		{
+			0.0f,
+			rimTimer * 0.5f
+		};
 	}
+	else
+	{
+		rc.rimEnabled = 0.0f;
+
+		rc.rimScroll =
+		{
+			0.0f,
+			0.0f
+		};
+	}
+
 	player.Render(elapsedTime, rc);
 
+	rc.rimColor ={0.0f,0.0f,0.0f,1.0f};
 	rc.highlightColor = { 0.5, 0.0, 0.5, 1 };
 	boss.BOSS->Render(rc, modelRenderer);
 

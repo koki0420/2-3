@@ -13,9 +13,14 @@ struct RenderContext
 
 	DirectX::XMFLOAT4X4 viewProjection;
 
+	//ハイライト用
 	bool high_light = false;
 	DirectX::XMFLOAT4 highlightColor =	{1,1,1,1};
 
-	DirectX::XMFLOAT4 rimColor;
-	float rimEnabled;
+	//リムライト用
+	DirectX::XMFLOAT4 rimColor = {0,0,0,0};
+	float rimEnabled = 0.0f;
+
+	//UVスクロール用
+	DirectX::XMFLOAT2 rimScroll = {0.0f,0.0f};
 };
