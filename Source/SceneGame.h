@@ -165,6 +165,10 @@ private:
 	Effect* HitEffect = nullptr;
 	Effect* GetBlad_Effect = nullptr;
 	
+
+	bool Damage = false;
+	DirectX::XMFLOAT3 EffectPlayer = { 0,0,0 };
+	
 	//モーションブラー用
 	DirectX::XMFLOAT4X4 previousViewProjection{};
 	bool hasPreviousViewProjection = false;

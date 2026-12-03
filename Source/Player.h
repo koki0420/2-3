@@ -458,12 +458,17 @@ private:
     Effect* Drunk_Aura = nullptr;
     Effect* Drunk_Finish = nullptr;
     Effect* Drunk_Sysch = nullptr;
+	Effect* Player_heal = nullptr;
+    Effect* Player_Hit = nullptr;
 
     bool IsSwrod;
     bool IsFight;
     bool IsSlash;
     Effekseer::Handle auraHandle = -1;
+	Effekseer::Handle healHandle = -1;
 
+    bool healPlaying = false;
+    bool healing = false;
     bool Blad = false;
 
 

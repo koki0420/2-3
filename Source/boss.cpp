@@ -42,7 +42,7 @@ Boss::Boss(DirectX::XMFLOAT3 pos)
 	boss_jump = true;
 	boss_slash = true;
 
-	landingEffectPlayed = false;
+	landingEffectPlayed = true;
 }
 
 Boss::~Boss()
@@ -153,6 +153,7 @@ void Boss::Update(float elapsedTime)
 			{
 				middle_boss_Jump = false;
 				middle_boss.position.y = 50.0f;
+				landingEffectPlayed = false;
 			
 			}
 			if (!(middle_boss_Jump))
@@ -163,6 +164,12 @@ void Boss::Update(float elapsedTime)
 					middle_boss.position.z = Target.z;
 					boss.position.z = Target.z;
 					boss.position.x = Target.x;
+
+					if (!landingEffectPlayed&&middle_boss_timer>1.99f)
+					{
+						EffectManager::Instance().PlayEffect(boss_attack_effect,{Target.x,-22.0f,Target.z},boss.angle,10.0f);
+						landingEffectPlayed = true;
+					}
 				}
 				middle_boss_timer += elapsedTime;
 			}
@@ -185,6 +192,7 @@ void Boss::Update(float elapsedTime)
 					if (i == 0)
 					{
 						boss_anime->PlayAnimation("Attack", false);
+						EffectManager::Instance().PlayEffect(boss_attack_effect, { boss.position.x,-22.0f,boss.position.z }, boss.angle, 20.0f);
 						boss_slash = false;
 					}
 
@@ -192,6 +200,7 @@ void Boss::Update(float elapsedTime)
 					if (i == 1)
 					{
 						boss_anime->PlayAnimation("Jump_Attack", false);
+						EffectManager::Instance().PlayEffect(boss_attack_effect, { boss.position.x,-22.0f,boss.position.z }, boss.angle, 20.0f);
 						boss_jump = false;
 					}
 
@@ -320,13 +329,13 @@ void Boss::Update(float elapsedTime)
 
 	if (boss_anime->GetCurrentFrame() >= 50 && !boss_jump)
 	{
-		boss_jump_effect->Play({boss.position.x,boss.position.y,boss.position.z-60.0f}, 6.0f);
+		boss_jump_effect->Play({boss.position.x,boss.position.y,boss.position.z}, 6.0f);
 		boss_jump = true;
 	}
 	
 	if (boss_anime->GetCurrentFrame() >= 20 && !boss_slash)
 	{
-		boss_slash_effect->Play({ boss.position.x,boss.position.y + 30,boss.position.z-30 }, 15.0f);
+		boss_slash_effect->Play({ boss.position.x,boss.position.y + 30,boss.position.z }, 15.0f);
 		boss_slash = true;
 	}
 
