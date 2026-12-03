@@ -247,7 +247,7 @@ void SceneGame::Update(float elapsedTime)
 				&& boss.BOSS->GetMiddleAnimation()->GetCurrentFrame() >= 70 &&
 				boss.BOSS->GetMiddleAnimation()->GetCurrentFrame() <= 90)
 			{
-				player.CheckTakeAttack(boss.BOSS->GetPos(), 50.0f);
+				player.CheckTakeAttack(boss.BOSS->GetPos(), 70.0f);
 			}
 
 			//“G‚©‚ç‚ÌUŒ‚
@@ -255,7 +255,7 @@ void SceneGame::Update(float elapsedTime)
 				&& boss.BOSS->GetBossAnimation()->GetCurrentFrame() >= 36 &&
 				boss.BOSS->GetBossAnimation()->GetCurrentFrame() <= 45)
 			{
-				player.CheckTakeAttack(boss.BOSS->GetPos(), 50.0f);
+				player.CheckTakeAttack(boss.BOSS->GetPos(), 100.0f);
 			}
 
 			//“G‚©‚ç‚ÌUŒ‚
@@ -263,7 +263,7 @@ void SceneGame::Update(float elapsedTime)
 				&& boss.BOSS->GetBossAnimation()->GetCurrentFrame() >= 48 &&
 				boss.BOSS->GetBossAnimation()->GetCurrentFrame() <= 70)
 			{
-				player.CheckTakeAttack(boss.BOSS->GetPos(), 50.0f);
+				player.CheckTakeAttack(boss.BOSS->GetPos(), 100.0f);
 			}
 
 		}
