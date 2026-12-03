@@ -92,34 +92,49 @@ void SceneResult::Render(float elapsedTime)
 		sprite->Render(dc, positionX - 900 * screenHeight / 1920, positionY - 70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
 	}
 
-	if (hitCount == 0)
 	{
-		spriteHit->Render(dc,750.0f - 46.0f,300.0f,0.0f,46.0f,62.0f,0,0.0f,46.0f,62.0f,0.0f,1.0f, 1.0f, 1.0f, 1.0f);
-	}
-	else
-	{
-		for (int count = hitCount, i = 0; count > 0; count /= 10, i++)
+
+		float spriteWidth = 256 * screenWidth / 1920;
+		float spriteHeight = 256 * screenHeight / 1080;
+	
+		float scaleX = screenWidth / 1920.0f;
+		float scaleY = screenHeight / 1080.0f;
+
+		float digitW = 70.0f * scaleX;
+		float digitH = 90.0f * scaleY;
+
+		float startX = 1200.0f * scaleX;
+		float startY = 450.0f * scaleY;
+		if (hitCount == 0)
 		{
-			spriteHit->Render(
-				dc,
+			spriteHit->Render(dc, startX - digitW, startY, 0.0f, digitW, digitH, 0, 0.0f, 46.0f, 62.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+		}
+		else
+		{
+			for (int count = hitCount, i = 0; count > 0; count /= 10, i++)
+			{
+				spriteHit->Render(
+					dc,
 
-				750.0f - 46.0f * i,  // dx
-				300.0f,              // dy
-				0.0f,                // dz
+					startX - digitW * i,
+					startY,
+					0.0f,
 
-				46.0f,               // dw
-				62.0f,               // dh
+					digitW,
+					digitH,
 
-				46.0f * (count % 10),// sx
-				0.0f,                // sy
+					46.0f * (count % 10),
+					0.0f,
 
-				46.0f,               // sw
-				62.0f,               // sh
+					46.0f,
+					62.0f,
 
-				0.0f,                // angle
+					0.0f,
 
-				1.0f, 1.0f, 1.0f, 1.0f
-			);
+					1.0f, 1.0f, 1.0f, 1.0f
+				);
+			}
+
 		}
 	}
 }
