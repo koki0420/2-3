@@ -389,9 +389,7 @@ void SceneGame::Render(float elapsedTime)
 	rc.rimColor = { 0.0f, 0.0f, 0.0f, 1.0f };
 	rc.rimEnabled = 0.0f;
 
-	static float rimTimer = 0.0f;
 
-	rimTimer += elapsedTime;
 
 	//Á«Á¬èÛë‘
 	if (player.GetIsMusou())
@@ -406,11 +404,8 @@ void SceneGame::Render(float elapsedTime)
 			1.0f
 		};
 
-		rc.rimScroll =
-		{
-			0.0f,
-			rimTimer * 0.5f
-		};
+		rc.highlightColor = { 1.0f, 1.0f, 1.0f, 0.25f };
+
 	}
 	else
 	{
