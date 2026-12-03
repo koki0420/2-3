@@ -430,6 +430,12 @@ private:
     int bloodRecoveryMin = 2;//最小
     int bloodRecoveryMax = 5;//最大
 
+    void UpdateHPRecovery(float elapsedTime);
+    float timeSinceDamage = 0.0f;//最後の被ダメージからの待機時間
+    float hpRecoveryDelay = 5.0f;//回復開始までの待ち時間
+    float hpRecoveryRate = 0.02f;//毎秒、最大HPの何割を回復するか
+
+
     //UI
     std::unique_ptr<Sprite> spriteGauge = nullptr;
     std::unique_ptr<Sprite> spriteHPGauge = nullptr;
