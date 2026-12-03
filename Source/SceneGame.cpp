@@ -81,9 +81,9 @@ void SceneGame::Initialize()
 	SpriteCLEAR = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/gameclear_smooth_transparent.png");//
 	spriteHP = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/gauge_bar_blue-gold_01_ff4444_128.png");//
 	spriteCOUNT = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/hitcount.png");
-	spritekey = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/“§‰ßPNG (1).png");
-	sprite = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/“§‰ßPNG.png");
-	spritemouse = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/“§‰ßPNG (2) .png");
+	spritekey = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/button.png");
+	sprite = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/motion.png");
+	spritemouse = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/Click.png");
 
 	EnemyManager::Instance().Target(player.GetPosition());
 
@@ -99,6 +99,8 @@ void SceneGame::Initialize()
 	hasPreviousViewProjection = false;
 
 	ScenePause::Instance().SetPaues(false);
+
+	Damage = false;
 }	
 
 void SceneGame::Finalize()
@@ -110,7 +112,7 @@ void SceneGame::Finalize()
 void SceneGame::Update(float elapsedTime)
 {
 	enemy_timer += elapsedTime;
-	//“G
+	//ï¿½G
 	{
 		if (enemy_timer >= 1)
 		{
@@ -120,10 +122,10 @@ void SceneGame::Update(float elapsedTime)
 		EnemyManager::Instance().Target(player.GetPosition());
 		EnemyManager::Instance().Update(elapsedTime);
 	}
-	//ƒXƒe[ƒW
+	//ï¿½Xï¿½eï¿½[ï¿½W
 	stage.UpdateTransform();
 
-	//ƒJƒƒ‰
+	//ï¿½Jï¿½ï¿½ï¿½ï¿½
 	{
 		cameraController.SetFocus(player.GetPosition());
 		cameraController.SetBloodAttack(false);
@@ -132,7 +134,7 @@ void SceneGame::Update(float elapsedTime)
 	}
 	player.Update(elapsedTime, stage, camera);
 
-	//ƒ{ƒX
+	//ï¿½{ï¿½X
 	if(boss.BOSS->Boss_Alive())
 	{
 		boss.BOSS->TargetPos(player.GetPosition());
@@ -161,15 +163,16 @@ void SceneGame::Update(float elapsedTime)
 		}
 	}
 
-	//“G‚Ìˆ—
+	EffectPlayer = player.GetPosition();
+	//ï¿½Gï¿½Ìï¿½ï¿½ï¿½
 	{
-		DirectX::XMFLOAT3 EffectPlayer = player.GetPosition();
+		
 		
 		enemy_num = 0;
 		for (size_t i = 0;i < enemies.size();++i)
 		{
 			auto& target = enemies[i];
-			//ŒŒ‰tƒQƒbƒgII
+			//ï¿½ï¿½ï¿½tï¿½Qï¿½bï¿½gï¿½Iï¿½I
 			for (int i = 0;i < 3;i += 1)
 			{
 				if (target.enemy->GetBlood(i))
@@ -177,14 +180,14 @@ void SceneGame::Update(float elapsedTime)
 					player.AddRandomBlood();
 					target.enemy->SetBlood(i, false);
 
-					//ƒQƒbƒgƒGƒtƒFƒNƒg
+					//ï¿½Qï¿½bï¿½gï¿½Gï¿½tï¿½Fï¿½Nï¿½g
 					EffectManager::Instance().PlayEffect(GetBlad_Effect, 
 						{EffectPlayer.x,EffectPlayer.y+5.0f,EffectPlayer.z}, player.GetAngle(), 10.0f);
 
 				}
 				
 			}
-			//“G‚Ö‚Ìƒ_ƒ[ƒW
+			//ï¿½Gï¿½Ö‚Ìƒ_ï¿½ï¿½ï¿½[ï¿½W
 			if (!target.enemy->Alive())
 			{
 				continue;
@@ -203,7 +206,7 @@ void SceneGame::Update(float elapsedTime)
 				}
 			}
 
-			//“G‚©‚ç‚ÌUŒ‚
+			//ï¿½Gï¿½ï¿½ï¿½ï¿½ÌUï¿½ï¿½
 
 			if (target.enemy->GetEnemyAnimation()->IsPlaying("Punch")
 				&& target.enemy->GetEnemyAnimation()->GetCurrentFrame() >= 24 &&
@@ -219,9 +222,9 @@ void SceneGame::Update(float elapsedTime)
 		}
 	}
 
-	//ƒ{ƒX‚Ìˆ—
+	//ï¿½{ï¿½Xï¿½Ìï¿½ï¿½ï¿½
 	{
-		//ƒ{ƒX‚Ö‚Ìƒ_ƒ[ƒW
+		//ï¿½{ï¿½Xï¿½Ö‚Ìƒ_ï¿½ï¿½ï¿½[ï¿½W
 		if (boss.BOSS->Boss_Alive()&&boss.BOSS->Get_Middle_Jump())
 		{
 			if (player.CheckAttackHit(0, boss.BOSS->GetPos(),
@@ -240,7 +243,7 @@ void SceneGame::Update(float elapsedTime)
 			{
 				Boss_Dead = true;
 			}
-			//“G‚©‚ç‚ÌUŒ‚
+			//ï¿½Gï¿½ï¿½ï¿½ï¿½ÌUï¿½ï¿½
 			if (boss.BOSS->GetMiddleAnimation()->IsPlaying("Jump")
 				&& boss.BOSS->GetMiddleAnimation()->GetCurrentFrame() >= 70 &&
 				boss.BOSS->GetMiddleAnimation()->GetCurrentFrame() <= 90)
@@ -248,7 +251,7 @@ void SceneGame::Update(float elapsedTime)
 				player.CheckTakeAttack(boss.BOSS->GetPos(), 70.0f,5.0f);
 			}
 
-			//“G‚©‚ç‚ÌUŒ‚
+			//ï¿½Gï¿½ï¿½ï¿½ï¿½ÌUï¿½ï¿½
 			if (boss.BOSS->GetBossAnimation()->IsPlaying("Attack")
 				&& boss.BOSS->GetBossAnimation()->GetCurrentFrame() >= 36 &&
 				boss.BOSS->GetBossAnimation()->GetCurrentFrame() <= 45)
@@ -256,7 +259,7 @@ void SceneGame::Update(float elapsedTime)
 				player.CheckTakeAttack(boss.BOSS->GetPos(), 100.0f,10.0f);
 			}
 
-			//“G‚©‚ç‚ÌUŒ‚
+			//ï¿½Gï¿½ï¿½ï¿½ï¿½ÌUï¿½ï¿½
 			if (boss.BOSS->GetBossAnimation()->IsPlaying("Jump_Attack")
 				&& boss.BOSS->GetBossAnimation()->GetCurrentFrame() >= 48 &&
 				boss.BOSS->GetBossAnimation()->GetCurrentFrame() <= 70)
@@ -294,6 +297,8 @@ void SceneGame::Update(float elapsedTime)
 			if (ScenePause::Instance().GetPause())pause_time = 0;
 		}
 	}
+
+	
 }
 
 void SceneGame::Render(float elapsedTime)
@@ -333,18 +338,18 @@ void SceneGame::Render(float elapsedTime)
 	EnemyManager::Instance().Render(rc, modelRenderer);
 
 	
-	//ƒ‚[ƒVƒ‡ƒ“ƒuƒ‰[—p
-	//ƒvƒŒƒCƒ„[ƒJƒ‰[•`‰æ
+	//ï¿½ï¿½ï¿½[ï¿½Vï¿½ï¿½ï¿½ï¿½ï¿½uï¿½ï¿½ï¿½[ï¿½p
+	//ï¿½vï¿½ï¿½ï¿½Cï¿½ï¿½ï¿½[ï¿½Jï¿½ï¿½ï¿½[ï¿½`ï¿½ï¿½
 	MotionBlur::Instance().BeginPlayerColorPass(dc);
 
 	player.RenderColorPass(rc);
 
-	//‘¬“xƒoƒbƒtƒ@
+	//ï¿½ï¿½ï¿½xï¿½oï¿½bï¿½tï¿½@
 	MotionBlur::Instance().BeginVelocityPass(dc);
 
 	player.RenderVelocityPass(rc, previousViewProjection);
 
-	// Ÿ‚ÌƒtƒŒ[ƒ€‚Å”äŠr‚Å‚«‚é‚æ‚¤AŒ»İ‚ÌœŠi‚ğ•Û‘¶
+	// ï¿½ï¿½ï¿½Ìƒtï¿½ï¿½ï¿½[ï¿½ï¿½ï¿½Å”ï¿½rï¿½Å‚ï¿½ï¿½ï¿½æ‚¤ï¿½Aï¿½ï¿½ï¿½İ‚Ìï¿½ï¿½iï¿½ï¿½Û‘ï¿½
 	modelRenderer->SavePreviousBoneTransforms(
 		player.GetTransform(),player.GetModel());
 
@@ -353,15 +358,15 @@ void SceneGame::Render(float elapsedTime)
 	MotionBlur::Instance().Composite(dc,Graphics::Instance()
 		.GetRenderTargetView(),Graphics::Instance().GetViewport());
 
-	//[“xƒoƒbƒtƒ@C³
+	//ï¿½[ï¿½xï¿½oï¿½bï¿½tï¿½@ï¿½Cï¿½ï¿½
 	Graphics::Instance().SetRenderTargets();
 
-	// ‘OƒtƒŒ[ƒ€‚Ìƒ{[ƒ“s—ñ‚ğXV
+	// ï¿½Oï¿½tï¿½ï¿½ï¿½[ï¿½ï¿½ï¿½Ìƒ{ï¿½[ï¿½ï¿½ï¿½sï¿½ï¿½ï¿½ï¿½Xï¿½V
 	if (!hasPreviousViewProjection)
 	{
 		previousViewProjection = currentViewProjection;
 
-		// ‰‰ñ‚Ìƒ{[ƒ“—š—ğ‚ğ‰Šú‰»
+		// ï¿½ï¿½ï¿½ï¿½Ìƒ{ï¿½[ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½
 		modelRenderer->SavePreviousBoneTransforms(
 			player.GetTransform(),
 			player.GetModel());
@@ -382,14 +387,14 @@ void SceneGame::Render(float elapsedTime)
 	
 
 
-	// ’Êí
+	// ï¿½Êí
 	rc.highlightColor = { 0.2f, 0.2f, 0.2f, 1.0f };
 	rc.rimColor = { 0.0f, 0.0f, 0.0f, 1.0f };
 	rc.rimEnabled = 0.0f;
 
 
 
-	//çÇçÂó‘Ô
+	//ï¿½ï¿½ï¿½Âï¿½ï¿½
 	if (player.GetIsMusou())
 	{
 		rc.rimEnabled = 1.0f;
@@ -484,6 +489,9 @@ void SceneGame::Render(float elapsedTime)
 		}
 	}
 
+	
+
+
 	DirectX::XMStoreFloat4x4(
 		&previousViewProjection,
 		DirectX::XMLoadFloat4x4(&camera.GetView()) *
@@ -536,7 +544,7 @@ void SceneGame::DrawGUI()
 		if (ImGui::CollapsingHeader("Camera",
 			ImGuiTreeNodeFlags_DefaultOpen))
 		{
-			// ƒrƒ…[s—ñ‚Ì‹ts—ñ‚©‚çAƒJƒƒ‰‚Ìƒ[ƒ‹ƒhÀ•W‚ğ‹‚ß‚é
+			// ï¿½rï¿½ï¿½ï¿½[ï¿½sï¿½ï¿½Ì‹tï¿½sï¿½ñ‚©‚ï¿½Aï¿½Jï¿½ï¿½ï¿½ï¿½ï¿½Ìƒï¿½ï¿½[ï¿½ï¿½ï¿½hï¿½ï¿½ï¿½Wï¿½ï¿½ï¿½ï¿½ï¿½ß‚ï¿½
 			DirectX::XMFLOAT4X4 view = camera.GetView();
 
 			DirectX::XMMATRIX inverseView = DirectX::XMMatrixInverse(
