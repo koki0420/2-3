@@ -146,7 +146,7 @@ protected:
     float dodgeDuration = 0.4f;       // âÒîÇ…Ç©Ç©ÇÈéûä‘
     float dodgeMoveDuration = 0.2f;   // à⁄ìÆÇèIÇ¶ÇÈÇ‹Ç≈ÇÃéûä‘
     float dodgeDistance = 45.0f;       // âÒîÇ∑ÇÈãóó£
-    float dodgeInvincibleTime = 0.25f;
+    float dodgeInvincibleTime = 0.5f;
 
     //ëñÇË
     bool isRunning = false;
@@ -353,11 +353,11 @@ private:
                     {
                         State::Drunk_Scyth, 1.0f, 1.0f, 5,
                         {
-                            {0.2f, 0.3f, 15.0f, 0.0f, 20.0f},
-                            {0.3f, 0.4f, 25.0f, 0.0f, 20.0f},
-                            {0.4f, 0.5f, 35.0f, 0.0f, 20.0f},
-                            {0.5f, 0.6f, 45.0f, 0.0f, 20.0f},
-                            {0.6f, 0.7f, 55.0f, 0.0f, 20.0f},
+                            {0.2f, 0.3f, 15.0f, 0.0f, 30.0f},
+                            {0.3f, 0.4f, 25.0f, 0.0f, 30.0f},
+                            {0.4f, 0.5f, 35.0f, 0.0f, 30.0f},
+                            {0.5f, 0.6f, 45.0f, 0.0f, 30.0f},
+                            {0.6f, 0.7f, 55.0f, 0.0f, 30.0f},
                         }
                     }
                 }
@@ -395,9 +395,9 @@ private:
                     {
                         State::Fight_kick,1.2f,1.0f,3,
                         {
-                            {0.125f,0.25f,20.0f,5.0f,30.0f},
-                            {0.2f,0.35f,20.0f,15.0f,30.0f},
-                            {0.3f,0.45f,30.0f,20.0f,80.0f}
+                            {0.125f,0.25f,20.0f,2.5f,40.0f},
+                            {0.2f,0.35f,20.0f,12.5f,40.0f},
+                            {0.3f,0.45f,50.0f,20.0f,150.0f}
                         },
                         1,
                         {0.13f,0.3f,20.0f}

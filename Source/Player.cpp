@@ -1019,7 +1019,7 @@ void Player::DrawGUI()
 	ImGui::SameLine();
 	if (ImGui::Button("Fill blood"))
 	{
-		AddBlood(100.0f);
+		AddBlood(200.0f);
 	}
 
 	ImGui::SameLine();
