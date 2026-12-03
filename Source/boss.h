@@ -106,6 +106,9 @@ private:
 	Effect* midle_effect=nullptr;
 	Effect* boss_jump_effect = nullptr;
 	Effect* boss_slash_effect = nullptr;
+	Effect* boss_attack_effect = nullptr;
+
+	bool landingEffectPlayed = false;
 
 	//ƒWƒƒƒ“ƒv—p
 	bool jump_effect_play;

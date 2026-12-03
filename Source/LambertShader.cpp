@@ -70,6 +70,9 @@ void LambertShader::Update(const RenderContext& rc, const ModelResource::Materia
 	cbMaterial.rimIntensity = 2.0f;
 	cbMaterial.rimColor = rc.rimColor;
 
+	// UVスクロール値を設定
+	cbMaterial.rimScroll = rc.rimScroll;
+
 
 	cbMaterial.materialColor = material.color;
 
