@@ -196,8 +196,8 @@ void Player::Update(float elapsedTime, Object& stage, const Camera& camera)
 			auraHandle = -1;
 		}
 	}
-	
 
+	result_hit = max(result_hit, hit);
 }
 
 void Player::Render(float elapsedTime, RenderContext rc)
@@ -713,6 +713,14 @@ void Player::takeDamage(float damage)
 	//ダメージを受けた時リセット
 	timeSinceDamage = 0.0f;
 
+	healPlaying = false;
+
+	if (healHandle >= 0)
+	{
+		EffectManager::Instance().StopEffect(healHandle);
+		healHandle = -1;
+	}
+
 	EffectManager::Instance().PlayEffect
 	(Player_Hit, { player.position.x,player.position.y + 5.0f,player.position.z }, player.angle, 10.0f);
 		
@@ -1069,7 +1077,7 @@ void Player::UpdateHPRecovery(float elapsedTime)
 	//HPバーの表示合わせ
 	niseHP = playerHP;
 	nisehptime = 0.0f;
-
+	
 }
 
 void Player::LimitedStagePosition()

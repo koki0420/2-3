@@ -7,9 +7,9 @@
 #include<SceneLoading.h>
 
 
-SceneResult::SceneResult()
+SceneResult::SceneResult(int hitCount)
 {
-
+	this->hitCount = hitCount;
 }
 
 SceneResult::~SceneResult()
@@ -22,6 +22,8 @@ void SceneResult::Initialize()
 	spriteTitele = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/ic_input_key-wide-filled_title_128.png");
 	sprite = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/ic_input_key-wide-filled_exit_128.png");
 	result = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/result.png");
+
+	spriteHit = std::make_unique<Sprite>(Graphics::Instance().GetDevice(),"Data/Sprite/hitcount.png");
 
 	Click = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[0]);
 }
@@ -90,5 +92,50 @@ void SceneResult::Render(float elapsedTime)
 		sprite->Render(dc, positionX - 900 * screenHeight / 1920, positionY - 70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
 	}
 
+	{
+
+		float spriteWidth = 256 * screenWidth / 1920;
+		float spriteHeight = 256 * screenHeight / 1080;
+	
+		float scaleX = screenWidth / 1920.0f;
+		float scaleY = screenHeight / 1080.0f;
+
+		float digitW = 70.0f * scaleX;
+		float digitH = 90.0f * scaleY;
+
+		float startX = 1200.0f * scaleX;
+		float startY = 450.0f * scaleY;
+		if (hitCount == 0)
+		{
+			spriteHit->Render(dc, startX - digitW, startY, 0.0f, digitW, digitH, 0, 0.0f, 46.0f, 62.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f);
+		}
+		else
+		{
+			for (int count = hitCount, i = 0; count > 0; count /= 10, i++)
+			{
+				spriteHit->Render(
+					dc,
+
+					startX - digitW * i,
+					startY,
+					0.0f,
+
+					digitW,
+					digitH,
+
+					46.0f * (count % 10),
+					0.0f,
+
+					46.0f,
+					62.0f,
+
+					0.0f,
+
+					1.0f, 1.0f, 1.0f, 1.0f
+				);
+			}
+
+		}
+	}
 }
 

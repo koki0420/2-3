@@ -83,6 +83,8 @@ public:
 
     bool GetIsMusou() { return IsMusou; };
 
+    int GetHitCount() {return result_hit; }
+
 protected:
     //ƒvƒŒƒCƒ„[
     Object player;
@@ -494,4 +496,6 @@ private:
     std::unique_ptr<audio_source_voice> Syschsounnd[2];
     std::unique_ptr<audio_source_voice> Swordsounnd[3];
 
+
+    int result_hit = 0;
 };

@@ -68,7 +68,7 @@ void SceneGame::Initialize()
 
 	if (boss.BOSS->Clear())
 	{
-		SceneManager::Instance().ChangeScene(new SceneLoading(new SceneResult));
+		SceneManager::Instance().ChangeScene(new SceneLoading(new SceneResult(player.GetHitCount())));
 	}
 
 	player.Initialize();
@@ -291,7 +291,7 @@ void SceneGame::Update(float elapsedTime)
 	{
 		if (clearTimer > 2)
 		{
-			SceneManager::Instance().ChangeScene(new SceneResult);
+			SceneManager::Instance().ChangeScene(new SceneResult(player.GetHitCount()));
 		}
 		else
 		{
@@ -304,7 +304,7 @@ void SceneGame::Update(float elapsedTime)
 	{
 		if(clearTimer>3)
 		{
-			SceneManager::Instance().ChangeScene(new SceneResult);
+			SceneManager::Instance().ChangeScene(new SceneResult(player.GetHitCount()));
 		}
 		else GameoverSound->play();
 		clearTimer += elapsedTime;
