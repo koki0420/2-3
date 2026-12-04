@@ -7,8 +7,8 @@
 
 #include <Effect.h>
 #include <EffectManager.h>
+#include <audio.h>
 
-#include "Animation.h"
 
 class Boss
 {
@@ -55,7 +55,7 @@ public:
 	Animation* GetBossAnimation() { return boss_anime.get(); }
 
 	bool Get_Middle_Jump() { return middle_boss_Jump; }
-
+	int GET_boss_count() { return boss_count; }
 private:
 	//É{ÉX
 	Object boss;
@@ -119,4 +119,11 @@ private:
 	Effekseer::Handle Effect_handle = -1;
 
 	DirectX::XMFLOAT3 Target;
+
+	std::unique_ptr<audio_source_voice> Jumpsounnd = nullptr;
+	std::unique_ptr<audio_source_voice> JumpAttacksounnd[2];
+	std::unique_ptr<audio_source_voice> Walksounnd;
+	std::unique_ptr<audio_source_voice> Attacksounnd;
+	std::unique_ptr<audio_source_voice> Deadsounnd = nullptr;
+
 };

@@ -2,6 +2,7 @@
 #include <ctime>
 #include <imgui.h>
 #include <Graphics.h>
+#include <AudioResource.h>
 
 #define Y 25
 
@@ -43,6 +44,13 @@ Boss::Boss(DirectX::XMFLOAT3 pos)
 	boss_slash = true;
 
 	landingEffectPlayed = true;
+
+	Jumpsounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[13]);
+	JumpAttacksounnd[0] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[14]);
+	JumpAttacksounnd[1] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[15]);
+	Walksounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[16]);
+	Attacksounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[17]);
+
 }
 
 Boss::~Boss()
@@ -134,6 +142,8 @@ void Boss::Update(float elapsedTime)
 
 					middle_boss_anime->PlayAnimation("Jump", false);
 					jump_effect_play = false;
+					Jumpsounnd->play();
+					
 				}
 				middle_boss_count = 0;
 			}
@@ -154,7 +164,7 @@ void Boss::Update(float elapsedTime)
 				middle_boss_Jump = false;
 				middle_boss.position.y = 50.0f;
 				landingEffectPlayed = false;
-			
+				
 			}
 			if (!(middle_boss_Jump))
 			{
@@ -178,6 +188,7 @@ void Boss::Update(float elapsedTime)
 				middle_boss.position.y = -30;
 				middle_boss_Jump = true;
 				middle_boss_timer = 0;
+				JumpAttacksounnd[0]->play();
 			}
 		}
 		//ƒ{ƒX
@@ -187,13 +198,14 @@ void Boss::Update(float elapsedTime)
 
 				if (attack_anime)
 				{
-
+					Walksounnd->stop();
 					int i = rand() % 2;
 					if (i == 0)
 					{
 						boss_anime->PlayAnimation("Attack", false);
 						EffectManager::Instance().PlayEffect(boss_attack_effect, { boss.position.x,-22.0f,boss.position.z }, boss.angle, 20.0f);
 						boss_slash = false;
+						Attacksounnd->play();
 					}
 
 
@@ -229,6 +241,7 @@ void Boss::Update(float elapsedTime)
 			{
 				boss_anime->PlayAnimation("Walk", false);
 				walk_anime = false;
+				Walksounnd->play(255);
 			}
 			if (!(boss_anime->IsPlaying()))walk_anime = true;
 			if (boss_anime->IsPlaying("Walk"))
@@ -246,6 +259,7 @@ void Boss::Update(float elapsedTime)
 		{
 			if (dyingStarted)
 			{
+				Walksounnd->stop();
 				dead = false;
 				if (middle_boss_anime->GetCurrentFrame() >= 250)
 				{
@@ -265,6 +279,7 @@ void Boss::Update(float elapsedTime)
 			{
 				boss_anime->PlayAnimation("Death", false);
 				dyingStarted = true;
+				Deadsounnd->play();
 			}
 		}
 		else
@@ -273,6 +288,7 @@ void Boss::Update(float elapsedTime)
 			{
 				middle_boss_anime->PlayAnimation("Death", false);
 				dyingStarted = true;
+				Deadsounnd->play();
 			}
 		}
 	}
@@ -331,6 +347,7 @@ void Boss::Update(float elapsedTime)
 	{
 		boss_jump_effect->Play({boss.position.x,boss.position.y,boss.position.z}, 6.0f);
 		boss_jump = true;
+		JumpAttacksounnd[1]->play();
 	}
 	
 	if (boss_anime->GetCurrentFrame() >= 20 && !boss_slash)

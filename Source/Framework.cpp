@@ -535,7 +535,32 @@ bool Framework::initialize()
 		}
 	}
 	EffectManager::Instance().Initialize();
-	AudioResource::audio_buffers[0] = std::make_shared<audio_buffer>(L"Data/Sounds/Click.wav");
+	AudioResource::audio_buffers[0] = std::make_shared<audio_buffer>(L"Data/Sounds/Button_select.wav");
+	AudioResource::audio_buffers[1] = std::make_shared<audio_buffer>(L"Data/Sounds/Battle_BGM.wav");
+	AudioResource::audio_buffers[2] = std::make_shared<audio_buffer>(L"Data/Sounds/LastBoss_BGM.wav");
+	AudioResource::audio_buffers[3] = std::make_shared<audio_buffer>(L"Data/Sounds/Pause.wav");
+	AudioResource::audio_buffers[4] = std::make_shared<audio_buffer>(L"Data/Sounds/Walk.wav");
+	AudioResource::audio_buffers[5] = std::make_shared<audio_buffer>(L"Data/Sounds/Run.wav");
+	AudioResource::audio_buffers[6] = std::make_shared<audio_buffer>(L"Data/Sounds/Musou_Ran.wav");
+	AudioResource::audio_buffers[7] = std::make_shared<audio_buffer>(L"Data/Sounds/Musou.wav");
+	AudioResource::audio_buffers[8] = std::make_shared<audio_buffer>(L"Data/Sounds/avoidance.wav");
+	AudioResource::audio_buffers[9] = std::make_shared<audio_buffer>(L"Data/Sounds/Heal.wav");
+	AudioResource::audio_buffers[10] = std::make_shared<audio_buffer>(L"Data/Sounds/Gameover.wav");
+	AudioResource::audio_buffers[11] = std::make_shared<audio_buffer>(L"Data/Sounds/Gameclrea.wav");
+	AudioResource::audio_buffers[12] = std::make_shared<audio_buffer>(L"Data/Sounds/enemy_Dead.wav");
+	AudioResource::audio_buffers[13] = std::make_shared<audio_buffer>(L"Data/Sounds/Boss_Jump.wav");
+	AudioResource::audio_buffers[14] = std::make_shared<audio_buffer>(L"Data/Sounds/middleboss_JumpAttack.wav");
+	AudioResource::audio_buffers[15] = std::make_shared<audio_buffer>(L"Data/Sounds/LastBoss_JumpAttack.wav");
+	AudioResource::audio_buffers[16] = std::make_shared<audio_buffer>(L"Data/Sounds/LastBoss_Walk.wav");
+	AudioResource::audio_buffers[17] = std::make_shared<audio_buffer>(L"Data/Sounds/LastBoss_Sword.wav");
+	AudioResource::audio_buffers[18] = std::make_shared<audio_buffer>(L"Data/Sounds/Punch.wav");
+	AudioResource::audio_buffers[19] = std::make_shared<audio_buffer>(L"Data/Sounds/Blad_Punch.wav");
+	AudioResource::audio_buffers[20] = std::make_shared<audio_buffer>(L"Data/Sounds/musou_Kick.wav");
+	AudioResource::audio_buffers[21] = std::make_shared<audio_buffer>(L"Data/Sounds/Sysch.wav");
+	AudioResource::audio_buffers[22] = std::make_shared<audio_buffer>(L"Data/Sounds/musou_Sysch.wav");
+	AudioResource::audio_buffers[23] = std::make_shared<audio_buffer>(L"Data/Sounds/Sword_first.wav");
+	AudioResource::audio_buffers[24] = std::make_shared<audio_buffer>(L"Data/Sounds/Sowrd_last.wav");
+	AudioResource::audio_buffers[25] = std::make_shared<audio_buffer>(L"Data/Sounds/musou_Sowrd.wav");
 	
 
 	hr = MotionBlur::Instance().Initialize(Graphics::Instance().GetDevice(),

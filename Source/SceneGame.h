@@ -173,4 +173,10 @@ private:
 	DirectX::XMFLOAT4X4 previousViewProjection{};
 	bool hasPreviousViewProjection = false;
 	
+	std::unique_ptr<audio_source_voice> BGM = nullptr;
+	std::unique_ptr<audio_source_voice> BOSSBGM = nullptr;
+	std::unique_ptr<audio_source_voice> Pause = nullptr;
+	std::unique_ptr<audio_source_voice> GameoverSound = nullptr;
+	std::unique_ptr<audio_source_voice> GameclreaSound = nullptr;
+
 };

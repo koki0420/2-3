@@ -13,6 +13,7 @@
 #include "Effect.h"
 #include "EffectManager.h"
 #include <random>
+#include <audio.h>
 
 #define PLAYER_HP_MAX 200//
 #define PLAYER_ATTACK_DAMAGE 34//èâä˙íl
@@ -482,4 +483,15 @@ private:
     int hit = 0;
     int nisehit = 0;
     float hittime = 5.0f;
+
+    std::unique_ptr<audio_source_voice> wllksounnd=nullptr;
+    std::unique_ptr<audio_source_voice> Runsounnd=nullptr;
+    std::unique_ptr<audio_source_voice> MusouRunsounnd=nullptr;
+    std::unique_ptr<audio_source_voice> Musousounnd=nullptr;
+    std::unique_ptr<audio_source_voice> Dodgesounnd=nullptr;
+    std::unique_ptr<audio_source_voice> Healsounnd = nullptr;
+    std::unique_ptr<audio_source_voice> Punchsounnd[3];
+    std::unique_ptr<audio_source_voice> Syschsounnd[2];
+    std::unique_ptr<audio_source_voice> Swordsounnd[3];
+
 };

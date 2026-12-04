@@ -4,6 +4,7 @@
 
 #include <cmath>
 #include "ShapeRenderer.h"
+#include <AudioResource.h>
 
 Player::Player()
 {
@@ -66,6 +67,21 @@ void Player::Initialize()
 	timeSinceDamage = 0.0f;
 	niseHP = playerHP;
 	nisehptime = 0.0f;
+
+	wllksounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[4]);
+	Runsounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[5]);
+	MusouRunsounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[6]);
+	Musousounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[7]);
+	Dodgesounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[8]);
+	Healsounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[9]);
+	Punchsounnd[0] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[18]);
+	Punchsounnd[1] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[19]);
+	Punchsounnd[2] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[20]);
+	Syschsounnd[0] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[21]);
+	Syschsounnd[1] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[22]);
+	Swordsounnd[0] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[23]);
+	Swordsounnd[1] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[24]);
+	Swordsounnd[2] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[25]);
 
 }
 
@@ -357,14 +373,31 @@ bool Player::InputMove(float elapsedTime, Camera camera)
 
 	if (length > 0.0001f)
 	{
+		if(walkTime == 0.0f)wllksounnd->play(255);
 		walkTime += elapsedTime;
-		if (walkTime >= runStartTime) { isRunning = true; }
+		if (walkTime >= runStartTime) 
+		{ 
+			isRunning = true; 
+			wllksounnd->stop();
+			if (IsMusou)MusouRunsounnd->play(XAUDIO2_LOOP_INFINITE);
+			else Runsounnd->play(255);
+		}
 	}
 	else
 	{
+		if (isRunning)
+		{
+			if (IsMusou)MusouRunsounnd->stop();
+			else Runsounnd->stop();
+		}
+		else
+		{
+			wllksounnd->stop();
+		}
 		//ˆÚ“®“ü—Í‚ª‚È‚­‚È‚Á‚½‚ç‰ðœ
 		walkTime = 0.0f;
 		isRunning = false;
+
 	}
 
 	//–³‘oƒ‚[ƒh‚È‚çˆÚ“®‘¬“x‚ð‘‚­‚·‚é
@@ -465,9 +498,22 @@ void Player::StartAttack()
 
 	switch (weapon)
 	{
-	case WEAPON::Sword:		IsSwrod = false; break;
-	case WEAPON::Scythe:	IsSlash = false; break;
-	case WEAPON::Fist:		IsFight = false; break;
+	case WEAPON::Sword:		
+		IsSwrod = false;
+		if (IsMusou)Swordsounnd[2]->play();
+		else Swordsounnd[0]->play();
+		break;
+	case WEAPON::Scythe:	
+		IsSlash = false;
+		if (IsMusou)Syschsounnd[1]->play();
+		else Syschsounnd[0]->play();
+		break;
+	case WEAPON::Fist:		
+		IsFight = false; 
+		if (normalPressed)Punchsounnd[0]->play();
+		else if (IsMusou)Punchsounnd[2]->play();
+		else Punchsounnd[1]->play();
+		break;
 	default:return;
 	}
 
@@ -542,6 +588,10 @@ void Player::UpdateAttack(float elapsedTime)
 		DirectX::XMStoreFloat4x4(&player.transform, S * R * T);
 
 		animation->Update(step * attackSpeedMultiplier);
+		if (attackTime >= 2&&weapon== WEAPON::Sword&& !IsMusou)
+		{
+			Swordsounnd[1]->play();
+		}
 
 		remainingTime -= step;
 
@@ -550,6 +600,23 @@ void Player::UpdateAttack(float elapsedTime)
 		++currentMotionIndex;
 		if (currentMotionIndex >= currentAttackSetting.motionCount)
 		{
+			switch (weapon)
+			{
+			case WEAPON::Sword:
+				Swordsounnd[2]->stop();
+				Swordsounnd[0]->stop();
+				Swordsounnd[1]->stop();
+				break;
+			case WEAPON::Scythe:
+				if (IsMusou)Syschsounnd[1]->stop();
+				else Syschsounnd[0]->stop();
+				break;
+			case WEAPON::Fist:
+				Punchsounnd[0]->stop();
+				Punchsounnd[2]->stop();
+				Punchsounnd[1]->stop();
+				break;
+			}
 			isAttacking = false;
 			Blood_Attack = false;
 			currentHitIndex = -1;
@@ -797,6 +864,7 @@ void Player::ChangeMusouMode()
 	if (bloodGauge[GetBloodGaugeIndex()] >= (BLOOD_GAUGE_MAX*0.9))
 	{
 		IsMusou = true;
+		Musousounnd->play();
 	}
 }
 
@@ -831,7 +899,7 @@ void Player::StartDodge()
 
 	if (isDodging || isAttacking)return;
 	if (ImGui::GetIO().WantCaptureKeyboard)return;
-
+	
 	isDodging = true;
 	dodgeTime = 0.0f;
 
@@ -849,6 +917,8 @@ void Player::StartDodge()
 	state = State::Dodge;
 	animation->PlayAnimation(
 		animationNames[static_cast<int>(state)], false);
+	
+	Dodgesounnd->play();
 }
 
 void Player::UpdateDodge(float elapsedTime)
@@ -893,7 +963,7 @@ void Player::UpdateDodge(float elapsedTime)
 	if (dodgeTime >= dodgeDuration)
 	{
 		isDodging = false;
-
+		Dodgesounnd->stop();
 		//‰ñ”ðŒã‚Í•à‚­ŽžŠÔ‚ð‘Ò‚½‚¸‚É‘–‚ê‚é
 		isRunning = true;
 		walkTime = runStartTime;
@@ -951,7 +1021,7 @@ void Player::UpdateHPRecovery(float elapsedTime)
 
 	playerHP += recovery;
 
-	
+	Healsounnd->play();
 
 	if (!healPlaying &&timeSinceDamage > hpRecoveryDelay + 1.0f)
 	{
@@ -965,6 +1035,7 @@ void Player::UpdateHPRecovery(float elapsedTime)
 			);
 
 			healPlaying = true;
+			
 		}
 	}
 

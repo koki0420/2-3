@@ -67,6 +67,7 @@ public:
 	audio_source_voice& operator=(audio_source_voice&&) noexcept = delete;
 
 	void play(int loop_count = 0/*255 : XAUDIO2_LOOP_INFINITE*/);
+	
 	void stop(bool play_tails = true);
 	void volume(float volume);
 	void pan(

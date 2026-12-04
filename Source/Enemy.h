@@ -7,6 +7,7 @@
 #include "Effect.h"
 #include "EffectManager.h"
 #include <Sprite.h>
+#include <audio.h>
 
 //エネミー
 class Enemy
@@ -46,9 +47,9 @@ public:
 	void SetDisPlay(bool DisPlay) { display = DisPlay; }
 
 	bool GetBlood(int index) { return Blood_Get[index]; }
-
+	
 	void SetBlood(int index,bool b) { Blood_Get[index] = b; }
-
+	
 private:
 	Object enemy;
 	Object Blood[3];
@@ -82,4 +83,6 @@ private:
 	bool Blood_Attack = false;
 	float vertical_velocity = 0.0f;
 	
+
+	std::unique_ptr<audio_source_voice> Deadsounnd = nullptr;
 };

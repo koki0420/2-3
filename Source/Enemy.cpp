@@ -1,7 +1,9 @@
-#include"enemy.h"
+#include"Enemy.h"
 #include <ctime>
 #include <imgui.h>
 #include <algorithm>
+#include <AudioResource.h>
+
 
 
 Enemy::Enemy(DirectX::XMFLOAT3 pos)
@@ -39,6 +41,7 @@ Enemy::Enemy(DirectX::XMFLOAT3 pos)
 
 	Blood_Attack = false;
 	vertical_velocity = 0;
+	Deadsounnd = std::make_unique<audio_source_voice>(AudioResource::audio_buffers[12]);
 }
 
 Enemy::~Enemy()
@@ -322,6 +325,7 @@ void Enemy::Update(float elapsedTime)
 	{
 		alive = false;
 		death_anime = true;
+		Deadsounnd->play();
 	}
 	if (enemy_anime->IsPlaying("Death"))
 	{

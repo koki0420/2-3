@@ -40,14 +40,14 @@ void SceneGame::Initialize()
 	stage.model = std::make_unique<Model>("Data/Model/Stage/stage4.mdl");
 
 	enemy_num = 0;
-	
+
 	stage.scale.x = 0.2f;
 	stage.scale.y = 0.2f;
 	stage.scale.z = 0.2f;
 
 	stage.position.y = -20;
 
-	boss.BOSS=std::make_unique<Boss>(DirectX::XMFLOAT3{ 0, 0, 0 });
+	boss.BOSS = std::make_unique<Boss>(DirectX::XMFLOAT3{ 0, 0, 0 });
 	boss.hp = BOSS_MAX;
 
 	cameraController.SyncCameraToController(camera);
@@ -60,17 +60,17 @@ void SceneGame::Initialize()
 			position = { -260.0f + (520.0f / 15.0f) * i,-25,-260.0f + (520.0f / 15.0f) * j };
 			auto enemy = std::make_unique<Enemy>(position);
 
-			 enemies.push_back({ enemy.get(), enemyMaxHP });
-			 EnemyManager::Instance().Register(std::move(enemy));
-			 ++enemy_num;
+			enemies.push_back({ enemy.get(), enemyMaxHP });
+			EnemyManager::Instance().Register(std::move(enemy));
+			++enemy_num;
 		}
 	}
-	
-	if(boss.BOSS->Clear())
+
+	if (boss.BOSS->Clear())
 	{
 		SceneManager::Instance().ChangeScene(new SceneLoading(new SceneResult));
 	}
-	
+
 	player.Initialize();
 
 	cameraController.Reset(player.GetPosition(), player.GetAngle().y);
@@ -101,12 +101,20 @@ void SceneGame::Initialize()
 	ScenePause::Instance().SetPaues(false);
 
 	Damage = false;
+
+	BGM		= std::make_unique< audio_source_voice>(AudioResource::audio_buffers[1]);
+	BOSSBGM	= std::make_unique< audio_source_voice>(AudioResource::audio_buffers[2]);
+	Pause	= std::make_unique< audio_source_voice>(AudioResource::audio_buffers[3]);
+	GameoverSound = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[10]);
+	GameclreaSound= std::make_unique< audio_source_voice>(AudioResource::audio_buffers[11]);
+	BGM->play(XAUDIO2_LOOP_INFINITE);
 }	
 
 void SceneGame::Finalize()
 {
 	enemies.clear();
 	EnemyManager::Instance().Clear();
+
 }
 
 void SceneGame::Update(float elapsedTime)
@@ -141,7 +149,6 @@ void SceneGame::Update(float elapsedTime)
 		boss.BOSS->Update(elapsedTime);
 	}
 
-
 	if (Boss_Dead)
 	{
 		boss.BOSS->Boss_Dead(Boss_Dead);
@@ -152,15 +159,24 @@ void SceneGame::Update(float elapsedTime)
 			boss.BOSS->Boss_Chage();
 			boss.hp = BOSS_MAX;
 			Boss_Dead = false;
+			
 		}
+		
 	}
 	else
 	{
+		
 		if (enemy_num <= 0)
 		{
 			Respawn();
-			boss.BOSS->Boss_Set(true);	
+			boss.BOSS->Boss_Set(true);
+			if (boss.BOSS->GET_boss_count() == 2)
+			{
+				BGM->stop();
+				BOSSBGM->play(XAUDIO2_LOOP_INFINITE);
+			}
 		}
+		
 	}
 
 	EffectPlayer = player.GetPosition();
@@ -273,9 +289,14 @@ void SceneGame::Update(float elapsedTime)
 
 	if (boss.BOSS->Clear())
 	{
-		if(clearTimer>2)
+		if (clearTimer > 2)
 		{
 			SceneManager::Instance().ChangeScene(new SceneResult);
+		}
+		else
+		{
+			BOSSBGM->stop();
+			GameclreaSound->play();
 		}
 		clearTimer += elapsedTime;
 	}
@@ -285,6 +306,7 @@ void SceneGame::Update(float elapsedTime)
 		{
 			SceneManager::Instance().ChangeScene(new SceneResult);
 		}
+		else GameoverSound->play();
 		clearTimer += elapsedTime;
 	}
 
@@ -293,6 +315,7 @@ void SceneGame::Update(float elapsedTime)
 		pause_time += 1;
 		if (GetAsyncKeyState(VK_ESCAPE) & 0x0001)
 		{
+			Pause->play();
 			if (pause_time >= 10)ScenePause::Instance().SetPaues(true);
 			if (ScenePause::Instance().GetPause())pause_time = 0;
 		}
@@ -529,7 +552,7 @@ void SceneGame::DrawGUI()
 		ImGui::SliderFloat("Enemy hit height", &enemyHitHeight, 0.0f, 30.0f);
 		if (ImGui::Button("boss"))
 		{
-			if (boss.BOSS->Boss_Alive()&&enemy_num<=0)
+			if (boss.BOSS->Boss_Alive())
 			{
 				boss.hp = 0.0f;
 				Boss_Dead = true;
