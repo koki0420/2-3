@@ -495,6 +495,7 @@ private:
     std::unique_ptr<audio_source_voice> Punchsounnd[3];
     std::unique_ptr<audio_source_voice> Syschsounnd[2];
     std::unique_ptr<audio_source_voice> Swordsounnd[3];
+    std::unique_ptr<audio_source_voice> Hitsounnd = nullptr;
 
 
     int result_hit = 0;

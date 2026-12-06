@@ -50,6 +50,7 @@ Boss::Boss(DirectX::XMFLOAT3 pos)
 	JumpAttacksounnd[1] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[15]);
 	Walksounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[16]);
 	Attacksounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[17]);
+	Deadsounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[12]);
 
 }
 
