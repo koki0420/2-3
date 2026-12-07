@@ -7,6 +7,7 @@
 #include"Sprite.h"
 #include <SceneManager.h>
 #include<SceneLoading.h>
+#include "SceneTutorial.h"
 
 
 
@@ -52,36 +53,48 @@ void SceneTitle::Update(float elapsedTime)
 	float spriteWidth = 256 * S_W / 1920;
 	float spriteHeight = 256 * S_H / 1080;
 
-	float posX = S_W - spriteWidth - 1300 * S_W/ 1920;
-	float posX_t = S_W - spriteWidth - 700 * S_H / 1920;
-	float posX_r = S_W - spriteWidth - 500 * S_H / 1920;
-	float posY = S_H - spriteHeight - 70;
+	// レンダリングと同じ値を使う
+	const float gameX =
+		S_W - spriteWidth - 1300.0f * S_W / 1920.0f;
+
+	const float exitX =
+		S_W - spriteWidth - 450.0f * S_W / 1920.0f;
+
+	const float tutorialX =
+		S_W - spriteWidth - 850.0f * S_W / 1920.0f;
+
+	const float posY =
+		S_H - spriteHeight - 90.0f;
+
 	
 		
 	//左クリックの押下情報を記録
 	static bool prev = false;
 	bool now = (GetAsyncKeyState(VK_LBUTTON) & 0x8000);
 
-	if ((my >= posY && my <= posY+spriteHeight) && !now)
+
+	if ((my >= posY && my <= posY + spriteHeight) && !now)
 	{
-		if (mx >= posX && mx <= posX+spriteWidth && prev)
+		// Game
+		if (mx >= gameX && mx <= gameX + spriteWidth && prev)
 		{
-			Click->play();
-			SceneManager::Instance().ChangeScene(new SceneLoading(new SceneGame));
-			
-		}
-		if (mx >= posX_t && mx <= posX_t+spriteWidth && prev)
-		{
-			Click->play();
-			PostMessage(Graphics::Instance().GetWindowHandle(), WM_CLOSE, 0, 0);
-		}
-		if (mx >= posX_r && mx <= posX_r + spriteWidth && prev)
-		{
-			Click->play();
-			//SceneManager::Instance().ChangeScene(new SceneLoading(new SceneTutorial));
+			Click->play();SceneManager::Instance().ChangeScene(new SceneLoading(new SceneGame));
 		}
 
+		// Exit
+		if (mx >= exitX && mx <= exitX + spriteWidth && prev)
+		{
+			Click->play();
+			PostMessage(Graphics::Instance().GetWindowHandle(),WM_CLOSE,0,0);
+		}
+
+		// Tutorial
+		if (mx >= tutorialX && mx <= tutorialX + spriteWidth && prev)
+		{
+			Click->play();SceneManager::Instance().ChangeScene(new SceneLoading(new SceneTutorial));
+		}
 	}
+	
 	prev = now;
 }
 void SceneTitle::Render(float elapsedTime)
@@ -114,9 +127,20 @@ void SceneTitle::Render(float elapsedTime)
 		float positionX = screenWidth - spriteWidth ;
 		float positionY = screenHeight - spriteHeight ;
 
-		spriteGame->Render(dc, positionX-1100* screenWidth / 1920, positionY-70, 0, spriteWidth, spriteHeight,  0, 1, 1, 1, 1);
-		sprite->Render(dc,  positionX-950* screenHeight / 1920,  positionY-70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
-		Tutorial->Render(dc, positionX - 1450 * screenHeight / 1920, positionY - 70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
+		float gameX =screenWidth - spriteWidth - 1250.0f * screenWidth / 1920.0f;
+
+		float exitX =screenWidth - spriteWidth - 450.0f * screenWidth / 1920.0f;
+
+		float tutorialX =screenWidth - spriteWidth - 850.0f * screenWidth / 1920.0f;
+
+		float posY = screenHeight - spriteHeight - 90.0f;
+
+		spriteGame->Render(dc,gameX,posY,0,spriteWidth,spriteHeight,0,1,1,1,1);
+
+		sprite->Render(dc,exitX,posY,0,spriteWidth,spriteHeight,0,1,1,1,1);
+
+		Tutorial->Render(dc,tutorialX,posY,0,spriteWidth,spriteHeight,0,1,1,1,1);
+	
 	}	
 }
 
