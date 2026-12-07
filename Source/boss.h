@@ -28,6 +28,7 @@ public:
 		this->alive=alive; 
 		middle_boss.position = { 0,-25,0 };
 		boss.position = { 0,-25,0 };
+		middle_boss_count = 0;
 	}
 
 	void Boss_Dead(bool dead)
@@ -109,8 +110,11 @@ private:
 	Effect* boss_jump_effect = nullptr;
 	Effect* boss_slash_effect = nullptr;
 	Effect* boss_attack_effect = nullptr;
+	Effect* Boss_Death_Effect = nullptr;
 
 	bool landingEffectPlayed = false;
+	float deathTimer = 0.0f;
+	bool deathEffectPlayed = false;
 
 	//ƒWƒƒƒ“ƒv—p
 	bool jump_effect_play;
