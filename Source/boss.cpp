@@ -38,6 +38,7 @@ Boss::Boss(DirectX::XMFLOAT3 pos)
 	boss_jump_effect = EffectManager::Instance().CreateEffect("Data/Effect/enemy_lastboss_sowrd.efkefc");
 	boss_slash_effect = EffectManager::Instance().CreateEffect("Data/Effect/enemy_lastboss_slash.efkefc");
 	boss_attack_effect = EffectManager::Instance().CreateEffect("Data/Effect/Boss_circle.efkefc");
+	Boss_Death_Effect = EffectManager::Instance().CreateEffect("Data/Effect/enemy_Death.efkefc");
 
 	jump_effect_play = true;
 	boss_jump = true;
@@ -177,7 +178,7 @@ void Boss::Update(float elapsedTime)
 					boss.position.z = Target.z;
 					boss.position.x = Target.x;
 
-					if (!landingEffectPlayed&&middle_boss_timer>1.99f)
+					if (!landingEffectPlayed&&middle_boss_timer>1.999f)
 					{
 						EffectManager::Instance().PlayEffect(boss_attack_effect,{Target.x,-22.0f,Target.z},boss.angle,10.0f);
 						landingEffectPlayed = true;
@@ -282,6 +283,9 @@ void Boss::Update(float elapsedTime)
 				boss_anime->PlayAnimation("Death", false);
 				dyingStarted = true;
 				Deadsounnd->play();
+				deathTimer = 0.0f;
+				deathEffectPlayed = false;
+				
 			}
 		}
 		else
@@ -291,6 +295,8 @@ void Boss::Update(float elapsedTime)
 				middle_boss_anime->PlayAnimation("Death", false);
 				dyingStarted = true;
 				Deadsounnd->play();
+				deathTimer = 0.0f;
+				deathEffectPlayed = false;
 			}
 		}
 	}
@@ -357,6 +363,43 @@ void Boss::Update(float elapsedTime)
 		boss_slash_effect->Play({ boss.position.x,boss.position.y + 30,boss.position.z }, 15.0f);
 		boss_slash = true;
 	}
+
+	if (dyingStarted)
+	{
+		deathTimer += elapsedTime;
+
+		if (!deathEffectPlayed)
+		{
+			if (boss_count >= 2)
+			{
+				if (deathTimer >= 3.0f)
+				{
+					EffectManager::Instance().PlayEffect(
+						Boss_Death_Effect,
+						{boss.position.x,10.0f,boss.position.z},
+						boss.angle,
+						30.0f);
+
+					deathEffectPlayed = true;
+				}
+			}
+			else
+			{
+				if (deathTimer >= 4.0f)
+				{
+					EffectManager::Instance().PlayEffect(
+						Boss_Death_Effect,
+						{middle_boss.position.x,10.0f,middle_boss.position.z},
+						middle_boss.angle,
+						30.0f);
+
+					deathEffectPlayed = true;
+				}
+			}
+		}
+	}
+
+	
 
 }
 

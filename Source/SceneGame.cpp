@@ -356,10 +356,10 @@ void SceneGame::Render(float elapsedTime)
 
 	rc.high_light = true;
 
-	rc.highlightColor = { 0.1, 0.05f, 0.0, 1 };
+	rc.highlightColor = { 0.2, 0.1f, 0.0, 1 };
 	modelRenderer->Render(rc, stage.transform, stage.model.get(), ShaderId::Lambert);
 
-	rc.highlightColor = { 0.1, 0.1, 0.2, 1 };
+	rc.highlightColor = { 0.2, 0.2, 0.4, 1 };
 	EnemyManager::Instance().Render(rc, modelRenderer);
 
 	
@@ -413,7 +413,7 @@ void SceneGame::Render(float elapsedTime)
 
 
 	// �ʏ펞
-	rc.highlightColor = { 0.2f, 0.2f, 0.2f, 1.0f };
+	rc.highlightColor = { 0.4f, 0.4f, 0.4f, 1.0f };
 	rc.rimColor = { 0.0f, 0.0f, 0.0f, 1.0f };
 	rc.rimEnabled = 0.0f;
 

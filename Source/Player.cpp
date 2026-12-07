@@ -245,16 +245,18 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	DirectX::XMFLOAT4X4 VP;
 	DirectX::XMStoreFloat4x4(&VP, V * P);
 
+	WEAPON attackWeapon;
+	attackWeapon = weapon;
 
 	//剣の軌跡
-	if (isAttacking&&IsFight)
+	if (attackWeapon == WEAPON::Sword && isAttacking)
 	{
 		sword_Line.Render(Graphics::Instance().GetDeviceContext(), VP);
 
 	}
 
 	//血を使った剣
-	if (animation->GetCurrentFrame() >= 0 && !IsSwrod && Blad&&!IsMusou)
+	if (attackWeapon == WEAPON::Sword && animation->GetCurrentFrame() >= 0 && !IsSwrod && Blad&&!IsMusou)
 	{
 		EffectManager::Instance().PlayEffect(Sword_Effect, { player.position.x,player.position.y + 5.0f,player.position.z }, player.angle, 7.0f);
 		IsSwrod = true;
@@ -262,7 +264,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	}
 
 	//血を使ったパンチ
-	if (animation->GetCurrentFrame() >= 0.0f && !IsFight && Blad&&!IsMusou )
+	if (attackWeapon == WEAPON::Fist && animation->GetCurrentFrame() >= 0.0f && !IsFight && Blad&&!IsMusou )
 	{
 		EffectManager::Instance().PlayEffect(Fight_Effect, { attackPosition.x,attackPosition.y ,attackPosition.z }, player.angle, 7.0f);
 		IsFight = true;
@@ -270,7 +272,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	}
 
 	//血を使った鎌
-	if (animation->GetCurrentFrame() >= 0.0f && !IsSlash && Blad&&!IsMusou)
+	if (attackWeapon == WEAPON::Scythe && animation->GetCurrentFrame() >= 0.0f && !IsSlash && Blad&&!IsMusou)
 	{
 		EffectManager::Instance().PlayEffect(Slash_Effect,{ player.position.x,player.position.y + 5.0f,player.position.z },player.angle, 6.0f);
 		IsSlash = true;
@@ -278,7 +280,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	}
 
 	//酩酊剣
-	if (animation->GetCurrentFrame() >= 0 && !IsSwrod && Blad && IsMusou)
+	if (attackWeapon == WEAPON::Sword && animation->GetCurrentFrame() >= 0 && !IsSwrod && Blad && IsMusou)
 	{
 		EffectManager::Instance().PlayEffect(Drunk_Sword, { player.position.x,player.position.y ,player.position.z }, player.angle, 10.0f);
 		IsSwrod = true;
@@ -286,7 +288,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	}
 
 	//酩酊パンチ
-	if (animation->GetCurrentFrame() >= 0 && !IsFight && Blad && IsMusou)
+	if (attackWeapon == WEAPON::Fist && animation->GetCurrentFrame() >= 0 && !IsFight && Blad && IsMusou)
 	{
 		EffectManager::Instance().PlayEffect(Drunk_Fight, { player.position.x,player.position.y+20.0f,player.position.z }, player.angle, 8.0f);
 		IsFight = true;
@@ -294,7 +296,7 @@ void Player::Render(float elapsedTime, RenderContext rc)
 	}
 
 	//酩酊鎌
-	if (animation->GetCurrentFrame() >= 0 && !IsSlash && Blad && IsMusou)
+	if (attackWeapon == WEAPON::Scythe && animation->GetCurrentFrame() >= 0 && !IsSlash && Blad && IsMusou)
 	{
 		EffectManager::Instance().PlayEffect(Drunk_Sysch, { player.position.x,player.position.y + 5.0f,player.position.z }, player.angle, 7.0f);
 		IsSlash = true;
