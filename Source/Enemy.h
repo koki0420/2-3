@@ -82,6 +82,9 @@ private:
 
 	bool Blood_Attack = false;
 	float vertical_velocity = 0.0f;
+
+
+	Effect* DeathEffect = nullptr;
 	
 
 	std::unique_ptr<audio_source_voice> Deadsounnd = nullptr;

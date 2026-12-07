@@ -42,6 +42,9 @@ Enemy::Enemy(DirectX::XMFLOAT3 pos)
 	Blood_Attack = false;
 	vertical_velocity = 0;
 	Deadsounnd = std::make_unique<audio_source_voice>(AudioResource::audio_buffers[12]);
+
+	DeathEffect = EffectManager::Instance().CreateEffect("Data/Effect/enemy_Death.efkefc");
+
 }
 
 Enemy::~Enemy()
@@ -325,6 +328,7 @@ void Enemy::Update(float elapsedTime)
 		alive = false;
 		death_anime = true;
 		Deadsounnd->play();
+		EffectManager::Instance().PlayEffect(DeathEffect, {enemy.position.x,enemy.position.y + 5.0f,enemy.position.z}, enemy.angle, 7.0f);
 	}
 	if (enemy_anime->IsPlaying("Death"))
 	{
