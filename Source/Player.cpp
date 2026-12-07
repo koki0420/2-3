@@ -62,6 +62,7 @@ void Player::Initialize()
 	state = State::Idle;
 	animation->PlayAnimation("Idle", true);
 	playerHP = PLAYER_HP_MAX;
+	dodgeCooldownTime = 0.0f;
 
 
 	timeSinceDamage = 0.0f;
@@ -117,6 +118,14 @@ void Player::Update(float elapsedTime, Object& stage, const Camera& camera)
 	}
 	bool isMoving = false;
 	
+	if (dodgeCooldown > 0.0f)
+	{
+		dodgeCooldownTime -= elapsedTime;
+		if (dodgeCooldownTime < 0.0f)
+		{
+			dodgeCooldownTime = 0.0f;
+		}
+	}
 	StartDodge();
 
 	if (isDodging)
@@ -909,6 +918,7 @@ void Player::StartDodge()
 	if (!triggered)return;
 
 	if (isDodging || isAttacking)return;
+	if (dodgeCooldownTime > 0.0f)return;
 	if (ImGui::GetIO().WantCaptureKeyboard)return;
 	
 	isDodging = true;
@@ -974,6 +984,10 @@ void Player::UpdateDodge(float elapsedTime)
 	if (dodgeTime >= dodgeDuration)
 	{
 		isDodging = false;
+
+		//‰ñ”ð‚ªI‚í‚Á‚½uŠÔ‚©‚ç‘Ò‚¿ŽžŠÔ‚ðŠJŽn
+		dodgeCooldownTime = dodgeCooldown;
+
 		Dodgesounnd->stop();
 		//‰ñ”ðŒã‚Í•à‚­ŽžŠÔ‚ð‘Ò‚½‚¸‚É‘–‚ê‚é
 		isRunning = true;
@@ -1112,6 +1126,15 @@ void Player::LimitedStagePosition()
 
 	DirectX::XMStoreFloat4x4(&player.transform, S * R * T);
 
+}
+
+void Player::StopMusouEffect()
+{
+	if (auraHandle >= 0)
+	{
+		EffectManager::Instance().StopEffect(auraHandle);
+		auraHandle = -1;
+	}
 }
 
 ///////////////////////////////////////////////////////
