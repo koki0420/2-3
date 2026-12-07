@@ -55,8 +55,25 @@ void ImGuiRenderer::Initialize(HWND hWnd, ID3D11Device* device, ID3D11DeviceCont
 	//io.Fonts->AddFontFromFileTTF("../../misc/fonts/Cousine-Regular.ttf", 15.0f);
 	//io.Fonts->AddFontFromFileTTF("../../misc/fonts/DroidSans.ttf", 16.0f);
 	//io.Fonts->AddFontFromFileTTF("../../misc/fonts/ProggyTiny.ttf", 10.0f);
-	ImFont* font = io.Fonts->AddFontFromFileTTF("Data/Font/ArialUni.ttf", 18.0f, NULL, io.Fonts->GetGlyphRangesJapanese());
-	IM_ASSERT(font != NULL);
+	// 読み込む文字の範囲を作る
+	static ImVector<ImWchar> glyphRanges;
+
+	ImFontGlyphRangesBuilder builder;
+	builder.AddRanges(io.Fonts->GetGlyphRangesJapanese());
+
+	// 標準の範囲に含まれない漢字を追加
+	// UTF-8で「酩酊」
+	builder.AddText("\xE9\x85\xA9\xE9\x85\x8A");
+
+	builder.BuildRanges(&glyphRanges);
+
+	ImFont* font = io.Fonts->AddFontFromFileTTF(
+		"Data/Font/ArialUni.ttf",
+		24.0f,  // 今変更している文字サイズに合わせてください
+		nullptr,
+		glyphRanges.Data);
+
+	IM_ASSERT(font != nullptr);
 }
 
 // 終了化

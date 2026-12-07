@@ -1133,10 +1133,10 @@ void Player::LimitedStagePosition()
 void Player::StopMusouEffect()
 {
 	if (auraHandle >= 0)
-	{
-		EffectManager::Instance().StopEffect(auraHandle);
-		auraHandle = -1;
-	}
+    {
+        EffectManager::Instance().StopEffect(auraHandle);
+        auraHandle = -1;
+    }
 }
 
 ///////////////////////////////////////////////////////
