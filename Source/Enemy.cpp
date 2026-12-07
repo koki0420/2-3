@@ -4,8 +4,6 @@
 #include <algorithm>
 #include <AudioResource.h>
 
-
-
 Enemy::Enemy(DirectX::XMFLOAT3 pos)
 {
 	enemy.position = pos;
@@ -154,6 +152,11 @@ void Enemy::Update(float elapsedTime)
 			if (arrive_position.x <= -250)arrive_position.x = -250;
 			if (arrive_position.z >= 250)arrive_position.z = 250;
 			if (arrive_position.z <= -250)arrive_position.z = -250;
+
+			if (enemy.position.x >= 250)enemy.position.x = 250;
+			if (enemy.position.x <= -250)enemy.position.x = -250;
+			if (enemy.position.z >= 250)enemy.position.z = 250;
+			if (enemy.position.z <= -250)enemy.position.z = -250;
 
 
 			//エネミーの行動
