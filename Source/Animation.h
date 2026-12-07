@@ -17,7 +17,7 @@ public:
 
 
 	// 更新処理
-	void Update(float elapsedTime);
+	void Update(float elapsedTime,bool by=false);
 	bool IsPlaying() const
 	{
 		return animationPlaying;
@@ -41,6 +41,10 @@ public:
 private:
 	// アニメーション更新処理
 	void UpdateAnimation(float elapsedTime);
+
+	// アニメーション更新処理
+	void UpdateAnimation(float elapsedTime,bool by);
+
 
 
 

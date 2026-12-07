@@ -161,7 +161,7 @@ void Boss::Update(float elapsedTime)
 			}
 
 			if (middle_boss_anime->IsPlaying("Jump") &&
-				middle_boss_anime->GetCurrentFrame() >= 52.0f&& middle_boss_anime->GetCurrentFrame() <= 52.6f)
+				middle_boss_anime->GetCurrentFrame() >= 52.0f&& middle_boss_anime->GetCurrentFrame() <= 53.0f)
 			{
 				middle_boss_Jump = false;
 				middle_boss.position.y = 50.0f;
@@ -305,7 +305,7 @@ void Boss::Update(float elapsedTime)
 			middle_boss.UpdateTransform();
 			if (middle_boss_Jump)
 			{
-				middle_boss_anime->Update(elapsedTime);
+				middle_boss_anime->Update(elapsedTime,true);
 			}
 		}
 		else
