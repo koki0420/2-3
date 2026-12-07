@@ -133,6 +133,7 @@ void Boss::Update(float elapsedTime)
 	{
 		dyingStarted = false;
 		//中ボス
+		if(boss_count<2)
 		{	
 			if (middle_boss_count >= 2)
 			{
@@ -193,7 +194,7 @@ void Boss::Update(float elapsedTime)
 			}
 		}
 		//ボス
-		if (boss_direction<=100)
+		else if (boss_direction<=100)
 		{
 			{
 
@@ -223,7 +224,7 @@ void Boss::Update(float elapsedTime)
 				{
 					if (idle_anime)
 					{
-						boss_anime->PlayAnimation("Idle", true);
+						boss_anime->PlayAnimation("Idle",false);
 						idle_anime = false;
 					}
 

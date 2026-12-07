@@ -26,6 +26,8 @@ public:
 	{
 		
 		this->alive=alive; 
+		middle_boss.position = { 0,-25,0 };
+		boss.position = { 0,-25,0 };
 	}
 
 	void Boss_Dead(bool dead)
