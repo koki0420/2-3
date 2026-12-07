@@ -15,7 +15,7 @@
 #include <random>
 #include <audio.h>
 
-#define PLAYER_HP_MAX 200//
+#define PLAYER_HP_MAX 1000//
 #define PLAYER_ATTACK_DAMAGE 34//‰Šú’l
 #define PLAYER_ATTACK_RADIUS 10//‰Šú’l
 #define PLAYER_ATTACK_DISTANCE 10//‰Šú’l
