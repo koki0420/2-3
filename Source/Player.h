@@ -15,7 +15,7 @@
 #include <random>
 #include <audio.h>
 
-#define PLAYER_HP_MAX 200//
+#define PLAYER_HP_MAX 300//
 #define PLAYER_ATTACK_DAMAGE 34//初期値
 #define PLAYER_ATTACK_RADIUS 10//初期値
 #define PLAYER_ATTACK_DISTANCE 10//初期値
@@ -34,13 +34,20 @@ public:
     void UIRender(float elapsedTime, ID3D11DeviceContext* dc);
     void DrawGUI();
   
-    DirectX::XMFLOAT3 GetVelocity() { return player.velocity; }
-    DirectX::XMFLOAT3 GetPosition() { return player.position; }
-    DirectX::XMFLOAT3 GetScale() { return player.scale; }
-    DirectX::XMFLOAT3 GetAngle() { return player.angle; }
-    float GetPAtkDmg() { return pAtkDmg; }
-    float GetPlayerHP() { return playerHP; }
-    float GetPlayerMoveSpeed() { return playerMoveSpeed; }
+    DirectX::XMFLOAT3 GetVelocity()const { return player.velocity; }
+    DirectX::XMFLOAT3 GetPosition()const { return player.position; }
+    DirectX::XMFLOAT3 GetScale()const { return player.scale; }
+    DirectX::XMFLOAT3 GetAngle()const { return player.angle; }
+    float GetPAtkDmg()const { return pAtkDmg; }
+    float GetPlayerHP()const { return playerHP; }
+    float GetPlayerMoveSpeed()const { return playerMoveSpeed; }
+    bool GetBlood()const { return Blood_Attack; }
+    float GetBloddCosts(int weapon)const { return bloodCosts[weapon]; }
+    float GetGauge()const { return bloodGauge[GetBloodGaugeIndex()]; }
+    bool GetIsMusou()const { return IsMusou; };
+    int GetHitCount()const { return result_hit; }
+    bool GetIsDodging()const { return isDodging; }
+    int GetWeaponNum()const { return weapon_num; }
 
     //攻撃を与えているか
     bool CheckAttackHit(
@@ -63,12 +70,6 @@ public:
     //撃破時の血液獲得
     void AddRandomBlood();
 
-    bool GetBlood() { return Blood_Attack; }
-
-    float GetBloddCosts(int weapon) { return bloodCosts[weapon]; }
-   
-    float GetGauge() { return bloodGauge[GetBloodGaugeIndex()]; }
-
     // プレイヤーカラー描画
     void RenderColorPass(RenderContext& rc);
 
@@ -81,9 +82,7 @@ public:
 
     const Model* GetModel() const{ return player.model.get();}
 
-    bool GetIsMusou() { return IsMusou; };
-
-    int GetHitCount() {return result_hit; }
+    void StopMusouEffect();
 
 protected:
     //プレイヤー
@@ -148,8 +147,10 @@ protected:
     float dodgeTime = 0.0f;
     float dodgeDuration = 0.4f;       // 回避にかかる時間
     float dodgeMoveDuration = 0.2f;   // 移動を終えるまでの時間
-    float dodgeDistance = 45.0f;       // 回避する距離
-    float dodgeInvincibleTime = 0.5f;
+    float dodgeDistance = 60.0f;       // 回避する距離
+    float dodgeInvincibleTime = 0.8f;//回避無敵時間
+    float dodgeCooldown = 0.5f;//回避後の待ち時間
+    float dodgeCooldownTime = 0.0f;//残り時間
 
     //走り
     bool isRunning = false;
@@ -431,7 +432,7 @@ private:
     void UpdateHPRecovery(float elapsedTime);
     float timeSinceDamage = 0.0f;//最後の被ダメージからの待機時間
     float hpRecoveryDelay = 10.0f;//回復開始までの待ち時間
-    float hpRecoveryRate = 0.01f;//毎秒、最大HPの何割を回復するか
+    float hpRecoveryRate = 0.05f;//毎秒、最大HPの何割を回復するか
 
 
     //UI
