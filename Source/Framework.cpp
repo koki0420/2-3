@@ -9,6 +9,7 @@
 #include"SceneGame.h"
 #include"SceneResult.h"
 #include"SceneTitle.h"
+#include "SceneTutorial.h"
 //#include"SceneAudioTest.h"
 //#include"SceneAudioWASD.h"
 #include"SceneManager.h"
@@ -939,6 +940,7 @@ void Framework::SceneSelectGUI()
 		ChangeSceneButtonGUI<SceneTitle>("タイトルへ");
 		ChangeSceneButtonGUI<SceneGame>("ゲームへ");
 		ChangeSceneButtonGUI<SceneResult>("リザルトへ");
+		ChangeSceneButtonGUI<SceneTutorial>("チュートリアルへ");
 	
 		//ChangeSceneButtonGUI<SceneAudioWASD>("音楽");
 		if (ImGui::Button("フルスクリーン"))

@@ -1,5 +1,5 @@
 #include"CameraController.h"
-
+#define STAGE 180.0f
 
 // カメラからコントローラーへパラメータを同期する
 void CameraController::SyncCameraToController(const Camera& camera)
@@ -35,6 +35,8 @@ void CameraController::SyncCameraToController(const Camera& camera)
 	{
 		angleY = ::atan2f(-front.x, -front.z);
 	}
+	
+
 
 };
 
@@ -48,6 +50,7 @@ void CameraController::SyncControllerToCamera(Camera& camera)
 // 更新処理
 void CameraController::Update(float elapsedTime, HWND hwnd)
 {
+	
 
 	//HWND hwnd
 	const bool gameActive = hwnd != nullptr && GetForegroundWindow() == hwnd;
@@ -98,6 +101,13 @@ void CameraController::Update(float elapsedTime, HWND hwnd)
 	focus.x += (targetFocus.x - focus.x) * rate;
 	focus.y += (targetFocus.y - focus.y) * rate;
 	focus.z += (targetFocus.z - focus.z) * rate;
+	{
+		if (focus.x < -STAGE)focus.x = -STAGE;
+		if (focus.x > STAGE)focus.x = STAGE;
+		if (focus.z < -STAGE)focus.z = -STAGE;
+		if (focus.z > STAGE)focus.z = STAGE;
+
+	}
 
 	// IMGUIのマウス入力値を使ってカメラ操作する
 	const ImGuiIO io = ImGui::GetIO();
@@ -153,6 +163,8 @@ void CameraController::Update(float elapsedTime, HWND hwnd)
 	{
 		eye = base_eye;
 	}
+
+	
 }
 //注視点をプレイヤーの位置に設定
 void CameraController::SetFocus(const DirectX::XMFLOAT3& position)
