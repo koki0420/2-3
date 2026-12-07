@@ -184,18 +184,11 @@ void Enemy::Update(float elapsedTime)
 					}
 					if (knockback_length <= 0)knockback = false;
 				}
-				else
-				{
-					if (Blood_Attack)
-					{
-						knockback_length = 2.5f;
-					}
-					else knockback_length = 1.5f;
-				}
 				
 				if (Blood_Attack)
 				{
 					vertical_velocity = 50.0f;
+					knockback_length = 3.0f;
 					Blood_Attack = false;
 				}				
 				vertical_velocity -= 9.8f*10 * elapsedTime;
