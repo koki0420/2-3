@@ -18,7 +18,6 @@
 
 #define PLAYER_HP_MAX 300//
 
-#define PLAYER_HP_MAX 1000//
 
 #define PLAYER_ATTACK_DAMAGE 34//‰Šú’l
 #define PLAYER_ATTACK_RADIUS 10//‰Šú’l
