@@ -1,3 +1,7 @@
+﻿#if defined(_MSC_VER)
+#pragma execution_character_set("utf-8")
+#endif
+
 #include "SceneTutorial.h"
 
 #include <Windows.h>
@@ -210,6 +214,12 @@ void SceneTutorial::UpdateTutorial()
 				tutorialEnemy->GetEnemyAnimation()->PlayAnimation("Death", false);
 			}
 		}
+
+		if (player.GetGauge() <= 30.0f)
+		{
+			player.AddBlood(100.0f);
+		}
+
 		break;
 	}
 	case TutorialStep::Musou:
@@ -349,28 +359,28 @@ void SceneTutorial::RenderTutorialUI()
 	const ImGuiViewport* viewport = ImGui::GetMainViewport();
 	const float screenWidth = viewport->Size.x;
 	const float screenHeight = viewport->Size.y;
-	const float panelWidth = screenWidth > 540.0f ? 500.0f : screenWidth - 40.0f;
+	const float panelWidth = screenWidth > 740.0f ? 700.0f : screenWidth - 40.0f;
 
-	// 横中央、画面上端から高さの10％の位置。
-	const float left = viewport->Pos.x + (screenWidth - panelWidth) * 0.5f;
-	const float top = viewport->Pos.y + screenHeight * 0.1f;
+	const float margin = 20.0f;
+	const float left = viewport->Pos.x + screenWidth - panelWidth - margin;
+	const float top = viewport->Pos.y + margin;
 
 	drawList->AddRectFilled(
-		ImVec2(left, top), ImVec2(left + panelWidth, top + 110.0f),
+		ImVec2(left, top), ImVec2(left + panelWidth, top + 160.0f),
 		IM_COL32(0, 0, 0, 200), 8.0f);
 
 	drawList->AddText(ImVec2(left + 16.0f, top + 14.0f),
-		IM_COL32(255, 220, 100, 255), "TUTORIAL");
+		IM_COL32(255, 220, 100, 255), "チュートリアル");
 
 	switch (tutorialStep)
 	{
 	case TutorialStep::Move:
 	{
 		drawList->AddText(ImVec2(left + 16.0f, top + 42.0f),
-			IM_COL32(255, 255, 255, 255), "Use WASD to move. Mouse: look around.");
+			IM_COL32(255, 255, 255, 255), "WASDキーを使って動いてみよう。");
 
 		char progress[96]{};
-		std::snprintf(progress, sizeof(progress), "Distance: %.1f / %.1f",
+		std::snprintf(progress, sizeof(progress), "移動距離: %.1f / %.1f",
 			movedDistance, requiredMoveDistance);
 		drawList->AddText(ImVec2(left + 16.0f, top + 70.0f),
 			IM_COL32(255, 255, 255, 255), progress);
@@ -381,12 +391,12 @@ void SceneTutorial::RenderTutorialUI()
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 42.0f),
 			IM_COL32(255, 255, 255, 255),
-			"Move the mouse to look around.");
+			"マウスを使って周りを見回そう。");
 
 		char progress[96]{};
 		std::snprintf(
 			progress, sizeof(progress),
-			"Rotation: %.1f / %.1f degrees",
+			"見回した角度: %.1f / %.1f 度",
 			DirectX::XMConvertToDegrees(rotatedAngle),
 			DirectX::XMConvertToDegrees(requiredCameraAngle));
 
@@ -402,12 +412,12 @@ void SceneTutorial::RenderTutorialUI()
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 42.0f),
 			IM_COL32(255, 255, 255, 255),
-			"Press Space to dodge 3 times.");
+			"スペースキーを押して回避を三回しよう。");
 
 		char progress[64]{};
 		std::snprintf(
 			progress, sizeof(progress),
-			"Dodge: %d / %d",
+			"回避回数: %d / %d",
 			dodgeCount, requiredDodgeCount);
 
 		drawList->AddText(
@@ -422,10 +432,10 @@ void SceneTutorial::RenderTutorialUI()
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 42.0f),
 			IM_COL32(255, 255, 255, 255),
-			"Defeat the enemy with normal attacks (right click).");
+			"通常攻撃を使って敵を倒そう (右クリック)。");
 
 		char progress[96]{};
-		std::snprintf(progress, sizeof(progress), "Enemy HP: %.0f / %.0f",
+		std::snprintf(progress, sizeof(progress), "敵のHP : %.0f / %.0f",
 			tutorialEnemyHP, tutorialEnemyMaxHP);
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 70.0f),
@@ -437,12 +447,12 @@ void SceneTutorial::RenderTutorialUI()
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 42.0f),
 			IM_COL32(255, 255, 255, 255),
-			"Use 1, 2, 3 to equip all three weapons.");
+			"1、2、3キーを使って武器を切り替えよう。");
 
 		char progress[64]{};
 		std::snprintf(
 			progress, sizeof(progress),
-			"Weapons: %d / 3", changeCount);
+			"装備した武器: %d / 3", changeCount);
 
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 70.0f),
@@ -456,12 +466,12 @@ void SceneTutorial::RenderTutorialUI()
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 42.0f),
 			IM_COL32(255, 255, 255, 255),
-			"Defeat the enemy with blood attacks (left click).");
+			"血液攻撃を使って敵を倒してみよう (左クリック)。");
 
 		char progress[96]{};
 		std::snprintf(
 			progress, sizeof(progress),
-			"Enemy HP: %.0f / %.0f",
+			"敵のHP : %.0f / %.0f",
 			tutorialEnemyHP, tutorialEnemyMaxHP);
 
 		drawList->AddText(
@@ -476,20 +486,20 @@ void SceneTutorial::RenderTutorialUI()
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 42.0f),
 			IM_COL32(255, 255, 255, 255),
-			"Press R to enter Musou mode.");
+			"Rキーを押して酩酊状態に入ろう。");
 
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 70.0f),
 			IM_COL32(255, 255, 255, 255),
-			"Use the weapon with the filled blood gauge.");
+			"血ゲージが溜まった武器で酩酊状態に入れる。");
 
 		break;
 	}
 	case TutorialStep::Finish:
 		drawList->AddText(ImVec2(left + 16.0f, top + 42.0f),
-			IM_COL32(130, 255, 150, 255), "Practice complete!");
+			IM_COL32(130, 255, 150, 255), "チュートリアル　コンプリート!");
 		drawList->AddText(ImVec2(left + 16.0f, top + 70.0f),
-			IM_COL32(255, 255, 255, 255), "You can continue exploring this practice stage.");
+			IM_COL32(255, 255, 255, 255), "エンターキーを押してゲームを楽しもう。");
 		break;
 	}
 }
