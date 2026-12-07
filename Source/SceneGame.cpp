@@ -107,6 +107,8 @@ void SceneGame::Initialize()
 	Pause	= std::make_unique< audio_source_voice>(AudioResource::audio_buffers[3]);
 	GameoverSound = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[10]);
 	GameclreaSound= std::make_unique< audio_source_voice>(AudioResource::audio_buffers[11]);
+	BGM->volume(0.8);
+	BOSSBGM->volume(0.6);
 	BGM->play(XAUDIO2_LOOP_INFINITE);
 }	
 

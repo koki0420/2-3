@@ -9,5 +9,5 @@ static struct AudioResource //音源を種類ごとに管理(保存)
 {
 	//変数につくinlineは「複数の翻訳単位に同じ定義が存在してもリンカは1つのオブジェクトとして扱う」という意味であり、
 	// cppファイルで実体を作る必要がなくなる
-	inline static std::shared_ptr<audio_buffer> audio_buffers[26]; //要素数は、何種類の音源を使うか
+	inline static std::shared_ptr<audio_buffer> audio_buffers[27]; //要素数は、何種類の音源を使うか
 };

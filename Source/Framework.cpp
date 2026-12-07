@@ -561,6 +561,7 @@ bool Framework::initialize()
 	AudioResource::audio_buffers[23] = std::make_shared<audio_buffer>(L"Data/Sounds/Sword_first.wav");
 	AudioResource::audio_buffers[24] = std::make_shared<audio_buffer>(L"Data/Sounds/Sowrd_last.wav");
 	AudioResource::audio_buffers[25] = std::make_shared<audio_buffer>(L"Data/Sounds/musou_Sowrd.wav");
+	AudioResource::audio_buffers[26] = std::make_shared<audio_buffer>(L"Data/Sounds/Hit.wav");
 	
 
 	hr = MotionBlur::Instance().Initialize(Graphics::Instance().GetDevice(),

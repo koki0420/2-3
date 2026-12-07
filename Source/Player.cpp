@@ -82,7 +82,9 @@ void Player::Initialize()
 	Swordsounnd[0] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[23]);
 	Swordsounnd[1] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[24]);
 	Swordsounnd[2] = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[25]);
+	Hitsounnd = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[26]);
 
+	Healsounnd->volume(0.6);
 }
 
 void Player::Update(float elapsedTime, Object& stage, const Camera& camera)
@@ -588,7 +590,7 @@ void Player::UpdateAttack(float elapsedTime)
 		DirectX::XMStoreFloat4x4(&player.transform, S * R * T);
 
 		animation->Update(step * attackSpeedMultiplier);
-		if (attackTime >= 2&&weapon== WEAPON::Sword&& !IsMusou)
+		if (attackTime >= 1.2&&weapon== WEAPON::Sword&& !IsMusou)
 		{
 			Swordsounnd[1]->play();
 		}
@@ -605,7 +607,6 @@ void Player::UpdateAttack(float elapsedTime)
 			case WEAPON::Sword:
 				Swordsounnd[2]->stop();
 				Swordsounnd[0]->stop();
-				Swordsounnd[1]->stop();
 				break;
 			case WEAPON::Scythe:
 				if (IsMusou)Syschsounnd[1]->stop();
@@ -689,6 +690,7 @@ bool Player::CheckAttackHit(
 		hitEnemies.insert(enemyIndex);
 		hit++;
 		hittime = 5.0f;
+		Hitsounnd->play();
 		return true;
 	}
 
@@ -742,6 +744,7 @@ void Player::takeDamage(float damage)
 	}
 	invincibleTime = 0.5f;
 
+	Hitsounnd->play();
 }
 
 bool Player::CheckTakeAttack(
@@ -1029,7 +1032,7 @@ void Player::UpdateHPRecovery(float elapsedTime)
 
 	playerHP += recovery;
 
-	Healsounnd->play();
+	
 
 	if (!healPlaying &&timeSinceDamage > hpRecoveryDelay + 1.0f)
 	{
@@ -1043,7 +1046,7 @@ void Player::UpdateHPRecovery(float elapsedTime)
 			);
 
 			healPlaying = true;
-			
+			Healsounnd->play();
 		}
 	}
 
