@@ -372,11 +372,11 @@ void Boss::Update(float elapsedTime)
 		{
 			if (boss_count >= 2)
 			{
-				if (deathTimer >= 3.0f)
+				if (deathTimer >= 2.5f)
 				{
 					EffectManager::Instance().PlayEffect(
 						Boss_Death_Effect,
-						{boss.position.x,10.0f,boss.position.z},
+						{boss.position.x,5.0f,boss.position.z},
 						boss.angle,
 						30.0f);
 
@@ -385,11 +385,11 @@ void Boss::Update(float elapsedTime)
 			}
 			else
 			{
-				if (deathTimer >= 4.0f)
+				if (deathTimer >= 2.75f)
 				{
 					EffectManager::Instance().PlayEffect(
 						Boss_Death_Effect,
-						{middle_boss.position.x,10.0f,middle_boss.position.z},
+						{middle_boss.position.x,5.0f,middle_boss.position.z},
 						middle_boss.angle,
 						30.0f);
 

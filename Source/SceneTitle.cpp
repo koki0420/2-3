@@ -24,6 +24,7 @@ void SceneTitle::Initialize()
 	
 	spriteGame = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/ic_input_capsule_start_128.png");
 	sprite = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/ic_input_key-wide-filled_exit_128.png");
+	Tutorial = std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/Tutorial.png");
 	title= std::make_unique<Sprite>(Graphics::Instance().GetDevice(), "Data/Sprite/title.png");
 	Click = std::make_unique< audio_source_voice>(AudioResource::audio_buffers[0]);
 }
@@ -51,8 +52,9 @@ void SceneTitle::Update(float elapsedTime)
 	float spriteWidth = 256 * S_W / 1920;
 	float spriteHeight = 256 * S_H / 1080;
 
-	float posX = S_W - spriteWidth - 1100 * S_W/ 1920;
-	float posX_t = S_W - spriteWidth - 900 * S_H / 1920;
+	float posX = S_W - spriteWidth - 1300 * S_W/ 1920;
+	float posX_t = S_W - spriteWidth - 700 * S_H / 1920;
+	float posX_r = S_W - spriteWidth - 500 * S_H / 1920;
 	float posY = S_H - spriteHeight - 70;
 	
 		
@@ -72,6 +74,11 @@ void SceneTitle::Update(float elapsedTime)
 		{
 			Click->play();
 			PostMessage(Graphics::Instance().GetWindowHandle(), WM_CLOSE, 0, 0);
+		}
+		if (mx >= posX_r && mx <= posX_r + spriteWidth && prev)
+		{
+			Click->play();
+			//SceneManager::Instance().ChangeScene(new SceneLoading(new SceneTutorial));
 		}
 
 	}
@@ -108,7 +115,8 @@ void SceneTitle::Render(float elapsedTime)
 		float positionY = screenHeight - spriteHeight ;
 
 		spriteGame->Render(dc, positionX-1100* screenWidth / 1920, positionY-70, 0, spriteWidth, spriteHeight,  0, 1, 1, 1, 1);
-		sprite->Render(dc,  positionX-900* screenHeight / 1920,  positionY-70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
+		sprite->Render(dc,  positionX-950* screenHeight / 1920,  positionY-70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
+		Tutorial->Render(dc, positionX - 1450 * screenHeight / 1920, positionY - 70, 0, spriteWidth, spriteHeight, 0, 1, 1, 1, 1);
 	}	
 }
 
