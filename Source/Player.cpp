@@ -37,7 +37,10 @@ Player::Player()
 	IsFight = true;
 	IsSlash = true; 
 }
-Player::~Player() = default;
+Player::~Player()
+{
+	EffectManager::Instance().StopEffect(auraHandle);
+};
 
 void Player::Initialize()
 {

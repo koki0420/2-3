@@ -491,7 +491,7 @@ void SceneTutorial::RenderTutorialUI()
 		drawList->AddText(
 			ImVec2(left + 16.0f, top + 70.0f),
 			IM_COL32(255, 255, 255, 255),
-			"血ゲージが溜まった武器で酩酊状態に入れる。");
+			"血ゲージがたまった武器で酩酊状態に入れる。");
 
 		break;
 	}

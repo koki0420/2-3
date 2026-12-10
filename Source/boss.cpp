@@ -178,7 +178,7 @@ void Boss::Update(float elapsedTime)
 					boss.position.z = Target.z;
 					boss.position.x = Target.x;
 
-					if (!landingEffectPlayed&&middle_boss_timer>1.999f)
+					if (!landingEffectPlayed&&middle_boss_timer>1.99f)
 					{
 						EffectManager::Instance().PlayEffect(boss_attack_effect,{Target.x,-22.0f,Target.z},boss.angle,10.0f);
 						landingEffectPlayed = true;
