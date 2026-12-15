@@ -47,7 +47,7 @@ public:
 		return &camera;
 	}
 
-	void Respawn();
+	bool Respawn(int i);
 
 private:
 	

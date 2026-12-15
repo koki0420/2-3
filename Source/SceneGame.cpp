@@ -62,7 +62,6 @@ void SceneGame::Initialize()
 
 			enemies.push_back({ enemy.get(), enemyMaxHP });
 			EnemyManager::Instance().Register(std::move(enemy));
-			++enemy_num;
 		}
 	}
 
@@ -157,20 +156,16 @@ void SceneGame::Update(float elapsedTime)
 		
 		if (!(boss.BOSS->Boss_Alive()))
 		{
-			
+			enemy_num = 0;
 			boss.BOSS->Boss_Chage();
 			boss.hp = BOSS_MAX;
-			Boss_Dead = false;
-			
+			Boss_Dead = false;	
 		}
-		
 	}
 	else
 	{
-		
-		if (enemy_num <= 0)
+		if (enemy_num >= 1)
 		{
-			Respawn();
 			boss.BOSS->Boss_Set(true);
 			if (boss.BOSS->GET_boss_count() == 2)
 			{
@@ -180,13 +175,9 @@ void SceneGame::Update(float elapsedTime)
 		}
 		
 	}
-
 	EffectPlayer = player.GetPosition();
 	//�G�̏���
 	{
-		
-		
-		enemy_num = 0;
 		for (size_t i = 0;i < enemies.size();++i)
 		{
 			auto& target = enemies[i];
@@ -208,6 +199,7 @@ void SceneGame::Update(float elapsedTime)
 			//�G�ւ̃_���[�W
 			if (!target.enemy->Alive())
 			{
+				if(Respawn(i))enemy_num += 1;
 				continue;
 			}
 			if (player.CheckAttackHit(i, GetEnemyHitCenter(*target.enemy),
@@ -233,10 +225,6 @@ void SceneGame::Update(float elapsedTime)
 				player.CheckTakeAttack(target.enemy->GetPos(), 20.0f,10.0f);
 			}
 
-			if (EnemyManager::Instance().Enemy_Alive(i))
-			{
-				enemy_num += 1;
-			}
 		}
 	}
 
@@ -639,21 +627,17 @@ void SceneGame::DefeatEnemy(size_t index)
 	EnemyManager::Instance().Enemy_Set(static_cast<int>(index),false);
 }
 
-void SceneGame::Respawn()
+bool SceneGame::Respawn(int i)
 {
 	if (!(boss.BOSS->Clear()))
 	{
-		enemy_num = 0;
-		for (size_t i = 0; i < enemies.size(); i++)
+		if (enemies[i].enemy->GetBlood(i))
 		{
 			enemies[i].hp = enemyMaxHP;
 			EnemyManager::Instance().Enemy_Set(static_cast<int>(i), true);
+			return true;
 		}
+		else return false;
 	}
-	else
-	{
-		enemy_num += 1;
-	}
-
 }
 

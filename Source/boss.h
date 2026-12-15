@@ -24,11 +24,15 @@ public:
 
 	void Boss_Set(bool alive) 
 	{
-		
+		if(!(this->alive))
+		{ 
+			middle_boss.position = { 0,-25,0 };
+			boss.position = { 0,-25,0 };
+			middle_boss_count = 0;
+		}
 		this->alive=alive; 
-		middle_boss.position = { 0,-25,0 };
-		boss.position = { 0,-25,0 };
-		middle_boss_count = 0;
+		
+		
 	}
 
 	void Boss_Dead(bool dead)

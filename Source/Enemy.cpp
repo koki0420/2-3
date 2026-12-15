@@ -54,12 +54,14 @@ void Enemy::Update(float elapsedTime)
 	//エネミーが生きていたら
 	if (alive)
 	{
-		//エネミーが表示されていたら
-		if (display)
-		{
+		
 			for (int i = 0;i < 3;i += 1)
 			{
-				Blood_Get[i] = false;
+				if (Blood_Get[i])
+				{
+					Blood_Get[i] = false;
+					
+				}
 				Blood[i].position = enemy.position;
 				Blood[i].position.y = -5;
 				Blood[i].UpdateTransform();
@@ -72,10 +74,7 @@ void Enemy::Update(float elapsedTime)
 
 			float dx = arrive_position.x - enemy.position.x;   // 0 - pos.x
 			float dz = arrive_position.z - enemy.position.z;   // 0 - pos.z
-			if (direction <= 500)
-			{
-				if (direction <= 100)
-				{
+			
 					dx = Target.x - enemy.position.x;   // 0 - pos.x
 					dz = Target.z - enemy.position.z;   // 0 - pos.z
 					if (direction <= 30)
@@ -112,33 +111,6 @@ void Enemy::Update(float elapsedTime)
 						arrive_position = Target;
 						arrive_position.y = -25;
 					}
-
-				}
-				else
-				{
-					if (arrive)
-					{
-						arrive_position.x = enemy.position.x + (float)(rand() % 100 - 50) * 10;
-						arrive_position.y = enemy.position.y;
-						arrive_position.z = enemy.position.z + (float)(rand() % 100 - 50) * 10;
-						//
-
-						arrive = false;
-					}
-					else
-					{
-						float arrive_direction = DirectX::XMVectorGetX
-						(DirectX::XMVector3Length
-						(DirectX::XMVectorSubtract
-						(DirectX::XMLoadFloat3(&arrive_position), DirectX::XMLoadFloat3(&enemy.position))));
-						if (arrive_direction <= 50)
-						{
-							arrive = true;
-						}
-
-					}
-				}
-			}
 
 			if (walk_anime)
 			{
@@ -271,7 +243,7 @@ void Enemy::Update(float elapsedTime)
 
 			enemy.UpdateTransform();
 			enemy_anime->Update(elapsedTime);
-		}
+		
 	}
 	//ドロップ血液の処理
 	else
@@ -347,7 +319,6 @@ void Enemy::Render(const RenderContext& immediate_context, ModelRenderer* render
 			if(Blood_Display[i])renderer->Render(immediate_context, Blood[i].transform, Blood[i].model.get(), ShaderId::Lambert);
 		}
 	}
-	//renderer->Render(immediate_context, enemy.transform, enemy.model.get(), ShaderId::Lambert);
 }
 
 	void Enemy::enemy_set(bool alive)

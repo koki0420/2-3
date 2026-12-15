@@ -77,15 +77,34 @@ void EnemyManager::Enemy_Set(int i, bool Alive)
 	enemies[i]->enemy_set(Alive);
 	if(Alive)
 	{
-		enemy_respawn_w = i % 16;
-		enemy_respawn_h = i / 16;
-	
+		
 
 		enemies[i]->SetPos({
 			-260 + (520/15.0f) * enemy_respawn_w,
 			-25,
 			-260 + (520/15.0f) * enemy_respawn_h
 			});
+		switch (enemy_spawn)
+		{
+		case 0:
+			enemy_respawn_w += 1;
+			if(enemy_respawn_w>=16)enemy_spawn += 1;
+			break;
+		case 1:
+			enemy_respawn_h += 1;
+			if (enemy_respawn_h >= 16)enemy_spawn += 1;
+			break;
+		case 2:
+			enemy_respawn_w -= 1;
+			if (enemy_respawn_w <= 0)enemy_spawn += 1;
+			break;
+		case 3:
+			enemy_respawn_h -= 1;
+			if (enemy_respawn_h <= 0)enemy_spawn = 0;
+			break;
+		}
+		
+
 	}
 
 }
