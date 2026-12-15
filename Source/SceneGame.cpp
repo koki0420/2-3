@@ -164,7 +164,7 @@ void SceneGame::Update(float elapsedTime)
 	}
 	else
 	{
-		if (enemy_num >= 1)
+		if (enemy_num >= 200)
 		{
 			boss.BOSS->Boss_Set(true);
 			if (boss.BOSS->GET_boss_count() == 2)
